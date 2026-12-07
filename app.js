@@ -88,7 +88,7 @@
   function nav(active) {
     return '<nav class="tabbar" aria-label="Hauptnavigation">' + NAV.map(([h, l, i]) => `<a href="${h}"${active === h ? ' aria-current="page"' : ''}>${i}<span>${l}</span></a>`).join('') + '</nav>';
   }
-  const topbar = (dark) => `<div class="topbar"><a class="iconbtn" href="#/weg" aria-label="Deinen Weg anpassen" style="color:inherit">${ico.gear.replace('stroke="#A4552F"', 'stroke="currentColor"')}</a><span class="it t">Mein Rauhnächte Ritual</span><a class="iconbtn" href="#/kalender" aria-label="Kalender" style="color:inherit">${ico.cal}</a></div>`;
+  const topbar = (dark) => `<div class="topbar"><a class="iconbtn" href="#/weg" aria-label="Meine Einstellungen ändern" style="color:inherit">${ico.gear.replace('stroke="#A4552F"', 'stroke="currentColor"')}</a><span class="it t">Mein Rauhnächte Ritual</span><a class="iconbtn" href="#/kalender" aria-label="Kalender" style="color:inherit">${ico.cal}</a></div>`;
   const backbar = (href, label, date) => `<div class="topbar"><a class="iconbtn" href="${href}" aria-label="${esc(label)}" style="color:inherit">${ico.back}</a><span class="small" style="opacity:.85">${esc(date || '')}</span><span class="spacer44"></span></div>`;
   const nightLabel = (n) => n.n + '. ' + (n.kind === 'sperr' ? 'Sperrnacht' : 'Rauhnacht');
   function linkFor(l) { const [t, id] = l.split('/'); return t === 'med' ? '#/med/' + id : '#/ritual/' + id; }
@@ -182,7 +182,7 @@
           <a class="btn btn-paper" href="#/kalender" style="min-height:52px">${ico.cal}Zum Kalender</a>
         </section>
         <a class="photo-tile" href="#/rituale"><img src="img/kraeuterschale.jpg" alt=""><span class="shade"></span><span class="kicker">Begleitmaterial</span><span class="it t">Rituale und Meditationen</span></a>
-        <a class="rowlink" href="#/weg">${ico.gear}<span class="stack g4" style="flex:1"><span class="tt">Deinen Weg anpassen</span><span class="ss">Anpassung deines Zeitinvests und deiner Tiefe</span></span>${ico.right}</a>
+        <a class="rowlink" href="#/weg">${ico.gear}<span class="stack g4" style="flex:1"><span class="tt">Meine Einstellungen ändern</span><span class="ss">Anpassung deines Zeitinvests und deiner Tiefe</span></span>${ico.right}</a>
       </div>`;
   }
 
@@ -413,6 +413,10 @@
       ['ue', 'Im Volksglauben galten diese Nächte als unruhig und ein wenig unheimlich. Man erzählte sich von der Wilden Jagd, die durch die Lüfte zieht, und von Frau Perchta oder Frau Holle, die nachsieht, ob im Haus alles in Ordnung ist. Deshalb sollten bestimmte Arbeiten ruhen: nicht spinnen, keine Wäsche aufhängen, nichts Großes beginnen. Was heute streng klingt, hatte auch eine freundliche Seite. In der dunkelsten Zeit des Jahres durfte man still werden.'],
       ['re', 'Vor allem im Alpenraum und in Süddeutschland leben viele Bräuche bis heute: Haus und Stall werden ausgeräuchert, in Salzburg, Tirol und Bayern ziehen Perchten mit Masken und Glocken durch die Dörfer, um den Winter und alles Ungute zu vertreiben.'],
       ['mo', 'Heute nutzen viele Menschen die Rauhnächte als Auszeit für sich selbst: zum Zurückschauen, Loslassen und Träumen. Diese App lädt dich genau dazu ein. Du musst an nichts glauben, um diese Zeit für dich wertvoll zu machen.']]],
+    ['tag', 'Nacht oder ganzer Tag?', [
+      ['app', 'Auch wenn von Rauhnächten und Sperrnächten die Rede ist: Du hast für jede Nacht den ganzen Tag Zeit, von Mitternacht bis 23.59 Uhr. Du musst also nicht bis spät in die Nacht aufbleiben.'],
+      ['app', 'Ein Beispiel: Die 3. Rauhnacht ist die Nacht vom 27. auf den 28. Dezember. In der App gehört sie zum 27. Dezember, und du kannst sie an diesem Tag machen, wann es für dich passt, morgens beim ersten Kaffee, in der Mittagspause oder abends bei Kerzenlicht.'],
+      ['mo', 'Viele mögen die Abende besonders, weil es dann ruhig und dunkel ist. Das Verbrennen des Wunschzettels passt gut in den Abend, und die Träume der Nacht schreibst du am nächsten Morgen auf. Wichtig ist nur, dass du dir Zeit für dich nimmst, nicht die Uhrzeit.']]],
     ['name', 'Woher kommt der Name?', [
       ['ue', 'Ganz sicher geklärt ist das nicht, und gerade das macht ihn so lebendig. Zwei Erklärungen werden besonders oft genannt.'],
       ['ue', 'Die erste führt zum Rauch: In diesen Nächten wurden Haus, Hof und Stall ausgeräuchert, mit Weihrauch und heimischen Kräutern, oft begleitet von Gebeten und Weihwasser. Aus den „Rauchnächten“ wären dann die Rauhnächte geworden.'],
@@ -459,7 +463,7 @@
       </div>`;
   }
 
-  /* ---------- Check-in: Deinen Weg anpassen ---------- */
+  /* ---------- Check-in: Meine Einstellungen ---------- */
   let draft = null;
   const INTENTS = [
     ['wuerdigen', 'Mein Jahr reflektieren und würdigen', 'Zurückschauen, Erfolge sehen, dankbar sein.'],
@@ -481,9 +485,8 @@
     if (d.intents.includes('loslassen')) parts.push('Die 10. Sperrnacht zum Loslassen wird dir besonders empfohlen.');
     if (d.intents.includes('manifest')) parts.push('In den Rauhnächten 1, 9, 11 und 12 kommt die Visualisierung des Wunschlebens dazu.');
     parts.push({ leer: 'Weil du erschöpft bist, schlägt dir die App meist den kleinen Impuls (A) vor.', voll: 'Weil viel passiert ist, beginnt jede Nacht mit einem kurzen Moment zum Ankommen.', ruhig: 'Du bekommst A und B gleichwertig angeboten.', froh: 'Die App schlägt dir öfter die intensive Reise (B) vor.' }[d.mood]);
-    return `<header class="phead phead-paper" style="padding-bottom:0">${first ? `<div class="topbar"><span class="spacer44"></span><span class="it t">Mein Rauhnächte Ritual</span><span class="spacer44"></span></div>` : backbar('#/', 'Zur Startseite', '')}
-      <div class="ti"><span class="kicker">${first ? 'Willkommen' : 'Deinen Weg anpassen'}</span><h1 class="it">Wo stehst du gerade?</h1><p class="light muted" style="font-size:15px">Drei kurze Fragen, damit die Reise zu dir passt. Du kannst alles jederzeit wieder ändern.</p></div>
-      <div style="margin:18px -20px 0;height:150px;position:relative;overflow:hidden"><img src="img/spiegel.jpg" alt="Ein Auge im kleinen Spiegel in der Hand" style="width:100%;height:100%;object-fit:cover;object-position:50% 46%"></div></header>
+    return `<header class="cihero"><img src="img/spiegel.jpg" alt=""><div class="veil"></div><div class="in">${first ? `<div class="topbar"><a class="iconbtn" href="#/" aria-label="Zurück" style="color:inherit">${ico.back}</a><span class="it t">Mein Rauhnächte Ritual</span><span class="spacer44"></span></div>` : backbar('#/', 'Zur Startseite', '')}
+      <div class="stack g8"><span class="kicker">${first ? 'Ersteinstellung' : 'Meine Einstellungen'}</span><h1 class="it">Wo stehst du gerade?</h1><p class="light" style="font-size:15px;color:#EFE3D3">Drei kurze Fragen, damit die Reise zu dir passt. Du kannst alles jederzeit wieder ändern.</p></div></div></header>
       <div class="pad stack g28" style="padding-top:26px">
         <section class="stack g12"><h2 class="it" style="font-size:26px">Was ist dir in dieser Zeit wichtig?</h2><p class="small muted">Mehrere Antworten sind möglich.</p>${INTENTS.map(([id, t, s]) => { const on = d.intents.includes(id); return `<button type="button" class="check" data-intent="${id}" aria-pressed="${on}"><span class="box">${on ? ico.check : ''}</span><span><span class="tt">${t}</span><span class="ss">${s}</span></span></button>`; }).join('')}</section>
         <section class="stack g12"><h2 class="it" style="font-size:26px">Wie geht es dir gerade?</h2><div class="moods">${MOODS.map(([id, t, s]) => `<button type="button" class="mood" data-mood="${id}" aria-pressed="${d.mood === id}"><span class="tt">${t}</span><span class="ss">${s}</span></button>`).join('')}</div></section>
@@ -589,7 +592,7 @@
   /* ---------- Startbildschirm ---------- */
   function splashHtml(first) {
     return `<div class="splash${first ? ' first' : ''}" id="splash"><img class="ph" src="img/raeucherbuendel.jpg" alt=""><div class="sv"></div>
-      <svg class="smoke" viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><filter id="wisp" x="-60%" y="-30%" width="220%" height="160%"><feTurbulence type="fractalNoise" baseFrequency="0.013 0.045" numOctaves="2" seed="7"><animate attributeName="baseFrequency" values="0.013 0.045;0.019 0.065;0.013 0.045" dur="8s" repeatCount="indefinite"/></feTurbulence><feDisplacementMap in="SourceGraphic" scale="12"/><feGaussianBlur stdDeviation="2.6"/></filter><radialGradient id="emb"><stop offset="0" stop-color="#FFD9A0" stop-opacity=".9"/><stop offset=".5" stop-color="#F09A4E" stop-opacity=".35"/><stop offset="1" stop-color="#A4552F" stop-opacity="0"/></radialGradient></defs>
+      <svg class="smoke" viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><filter id="wisp" x="-60%" y="-30%" width="220%" height="160%"><feTurbulence type="fractalNoise" baseFrequency="0.013 0.045" numOctaves="2" seed="7"></feTurbulence><feDisplacementMap in="SourceGraphic" scale="12"/><feGaussianBlur stdDeviation="2.6"/></filter><radialGradient id="emb"><stop offset="0" stop-color="#FFD9A0" stop-opacity=".9"/><stop offset=".5" stop-color="#F09A4E" stop-opacity=".35"/><stop offset="1" stop-color="#A4552F" stop-opacity="0"/></radialGradient></defs>
       <circle class="glow" cx="168" cy="398" r="30" fill="url(#emb)"/><g filter="url(#wisp)"><path class="sm" stroke-width="3.2" d="M168 396 C156 356 186 330 170 290 C156 256 186 232 172 196 C162 168 180 140 174 110"/><path class="sm s2" stroke-width="4" d="M168 396 C180 360 150 340 166 304 C180 272 152 250 164 214 C174 186 156 160 162 130"/><path class="sm s3" stroke-width="3.4" d="M168 396 C154 366 182 346 170 316 C160 288 184 268 172 236 C162 210 180 186 172 156"/><path class="sm s4" stroke-width="2.4" d="M168 396 C176 374 162 358 172 338 C182 318 164 302 174 282"/></g></svg>
       <div class="sc">${first ? '<div class="logo t1"><span class="it">R</span></div>' : ''}<span class="kicker t1">Mein</span><span class="it t1 nm">Rauhnächte</span><span class="kicker t1">Ritual</span>
       ${first ? `<span class="ln t2"></span><p class="t3 intro">Zwölf Abende Rückblick, zwölf Nächte Ausblick und dein eigenes Buch.</p><p class="it t3 hi">Wie möchtest du beginnen?</p><div class="acts t3"><a class="btn btn-paper" href="#/weg"><span class="stack" style="align-items:center"><span>Ersteinstellung machen</span><small style="font-weight:300;font-size:12px">Wo stehst du gerade? Drei kurze Fragen</small></span></a><a class="btn btn-ghost-light" href="#/wissen"><span class="stack" style="align-items:center"><span>Erst einmal belesen</span><small style="font-weight:300;font-size:12px">Was sind die Rauhnächte?</small></span></a><a class="small" href="#/kalender" style="color:#E6D6C3;padding:8px 0">Kalender der Nächte ansehen</a></div>` : ''}</div></div>`;
@@ -600,8 +603,9 @@
     }
     const wrap = document.createElement('div'); wrap.innerHTML = splashHtml(false); const el = wrap.firstElementChild;
     document.body.appendChild(el);
-    const close = () => { el.classList.add('out'); setTimeout(() => el.remove(), 600); };
-    el.addEventListener('click', close); setTimeout(close, 2800);
+    let closed = false;
+    const close = () => { if (closed) return; closed = true; requestAnimationFrame(() => el.classList.add('out')); setTimeout(() => el.remove(), 1100); };
+    el.addEventListener('click', close); setTimeout(close, 2600);
   }
   render();
   showSplash(false);
