@@ -75,7 +75,6 @@
     check: '<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12l5 5 9-10"/></svg>',
     gear: '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#A4552F" stroke-width="1.4" style="flex:none"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
     cam: '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="6" width="18" height="14" rx="2"/><circle cx="12" cy="13" r="3.5"/><path d="M8 6l1.5-2h5L16 6"/></svg>',
-    clock: '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="flex:none"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
     moon: '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>',
     flame: '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 3c1 3 5 5 5 10a5 5 0 0 1-10 0c0-3 2-4 2-7 1.5 1 2 2 2 3 0-2 0-4 1-6z"/></svg>'
   };
@@ -223,7 +222,6 @@
       h += `<header class="phead phead-ink">${backbar('#/kalender', 'Zurück zum Kalender', isToday ? 'Heute, ' + n.date : n.date)}<img class="arch" src="img/${RAUH_IMG[n.n - 1]}.jpg" alt=""><div class="ti"><span class="kicker">${nightLabel(n)} · Monat ${n.month}</span><h1 class="it">${esc(n.theme)}</h1><p class="sub" style="color:#ECE3D6">${esc(n.question)}</p></div></header>`;
     }
     h += `<div class="pad stack g22" style="padding-top:26px">`;
-    h += `<p class="timenote">${ico.clock}<span>Für die Übungen dieser ${sperr ? 'Sperrnacht' : 'Rauhnacht'} hast du den ganzen Tag Zeit, von 00:01 bis 23:59 Uhr.</span></p>`;
     if (mood() === 'leer') h += `<p class="pill-note">Heute genügt auch wenig.</p>`;
     if (mood() === 'voll') h += `<p class="pill-note">Zum Ankommen: drei lange Atemzüge, eine Hand auf dem Bauch.</p>`;
     h += `<p class="einstieg">${esc(n.einstieg)}</p>`;
@@ -423,7 +421,7 @@
       ['re', 'Vor allem im Alpenraum und in Süddeutschland leben viele Bräuche bis heute: Haus und Stall werden ausgeräuchert, in Salzburg, Tirol und Bayern ziehen Perchten mit Masken und Glocken durch die Dörfer, um den Winter und alles Ungute zu vertreiben.'],
       ['mo', 'Heute nutzen viele Menschen die Rauhnächte als Auszeit für sich selbst: zum Zurückschauen, Loslassen und Träumen. Diese App lädt dich genau dazu ein. Du musst an nichts glauben, um diese Zeit für dich wertvoll zu machen.']]],
     ['tag', 'Nacht oder ganzer Tag?', [
-      ['app', 'Auch wenn von Rauhnächten und Sperrnächten die Rede ist: Du hast für die Übungen jeder Nacht den ganzen Tag Zeit, von 00:01 bis 23:59 Uhr. Du musst also nicht bis spät in die Nacht aufbleiben.'],
+      ['app', 'Auch wenn von Rauhnächten und Sperrnächten die Rede ist: Du hast für jede Nacht den ganzen Tag Zeit, von Mitternacht bis 23.59 Uhr. Du musst also nicht bis spät in die Nacht aufbleiben.'],
       ['app', 'Ein Beispiel: Die 3. Rauhnacht ist die Nacht vom 27. auf den 28. Dezember. In der App gehört sie zum 27. Dezember, und du kannst sie an diesem Tag machen, wann es für dich passt, morgens beim ersten Kaffee, in der Mittagspause oder abends bei Kerzenlicht.'],
       ['mo', 'Viele mögen die Abende besonders, weil es dann ruhig und dunkel ist. Das Verbrennen des Wunschzettels passt gut in den Abend, und die Träume der Nacht schreibst du am nächsten Morgen auf. Wichtig ist nur, dass du dir Zeit für dich nimmst, nicht die Uhrzeit.']]],
     ['name', 'Woher kommt der Name?', [
