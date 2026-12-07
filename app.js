@@ -136,10 +136,10 @@
     const head = `<div class="in">${topbar(true)}<h1 class="it">Schön, dass du da bist.</h1>`;
     if (P.k === 'sperr' && c.start === 'sperr') {
       const n = C.sperr[P.n - 1];
-      hero = `${head}<span class="it num">${String(n.n).padStart(2, '0')}</span><span class="date">${fmt(T)}</span><span class="kicker k">Sperrnacht ${n.n} von 12 · Monat ${n.month}</span><span class="it theme">${esc(n.theme)}</span><span class="rule"></span>${moodLine()}<p class="it q">Wie viel Zeit möchte ich<br>heute investieren?</p>${abButtons('#/nacht/' + n.id, true)}</div>`;
+      hero = `${head}<span class="date">${fmt(T)}</span><span class="it num">${String(n.n).padStart(2, '0')}</span><span class="kicker of">von 12 Sperrnächten · Monat ${n.month}</span><span class="it theme">${esc(n.theme)}</span><span class="rule"></span>${moodLine()}<p class="it q">Wie viel Zeit möchte ich<br>heute investieren?</p>${abButtons('#/nacht/' + n.id, true)}</div>`;
     } else if (P.k === 'rauh') {
       const n = C.rauh[P.n - 1];
-      hero = `${head}<span class="it num">${String(n.n).padStart(2, '0')}</span><span class="date">${fmt(T)}</span><span class="kicker k">Rauhnacht ${n.n} von 12 · Monat ${n.month}</span><span class="it theme">${esc(n.theme)}</span><span class="rule"></span>${moodLine()}<p class="it q">Wie viel Zeit möchte ich<br>heute investieren?</p>${abButtons('#/nacht/' + n.id, true)}</div>`;
+      hero = `${head}<span class="date">${fmt(T)}</span><span class="it num">${String(n.n).padStart(2, '0')}</span><span class="kicker of">von 12 Rauhnächten · Monat ${n.month}</span><span class="it theme">${esc(n.theme)}</span><span class="rule"></span>${moodLine()}<p class="it q">Wie viel Zeit möchte ich<br>heute investieren?</p>${abButtons('#/nacht/' + n.id, true)}</div>`;
     } else if (P.k === 'integration') {
       hero = `${head}<span class="date">${fmt(T)}</span><span class="kicker k">Der Abschluss</span><span class="it theme">Integration</span><span class="rule"></span><p class="it q">${esc(C.integration.motto)}</p><div class="actions"><a class="btn btn-paper" href="#/integration">Zur Integration</a><a class="btn btn-ghost-light" href="#/danke">Danke</a></div></div>`;
     } else if (P.k === 'nach') {
@@ -567,5 +567,5 @@
   render();
   showSplash(false);
 
-  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
 })();

@@ -48,7 +48,7 @@ Einige Texte stehen direkt in `app.js`:
 | `app.js` | Screens, Datumslogik, Check-in, Häkchen |
 | `content.js` | Alle Inhalte aus dem Dokument |
 | `img/` | Fotos und App-Symbol |
-| `fonts/` | Italiana und Jost, mit eigener Lizenz (OFL) |
+| `fonts/` | Urbanist (Überschriften), Jost (Text), Marcellus (Zahlen), Italiana (Logo), jeweils mit Lizenz (OFL) |
 | `sw.js` | Offline-Speicher: Nach dem ersten Öffnen läuft die App auch ohne Netz |
 | `manifest.webmanifest` | Damit sich die App auf den Startbildschirm legen lässt |
 | `vercel.json`, `robots.txt` | Kein Eintrag in Suchmaschinen |
