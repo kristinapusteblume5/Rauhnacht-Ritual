@@ -12,7 +12,7 @@
 
   /* ---------- Speicher ---------- */
   const KEY = 'rauhnaechte-v1';
-  const blank = () => ({ checkin: null, done: {}, burned: {}, ready: false, tasks: {}, thanks: false, variant: {} });
+  const blank = () => ({ checkin: null, done: {}, burned: {}, ready: false, tasks: {}, thanks: false, variant: {}, pick: {} });
   let S = blank();
   try { S = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { /* privat-modus */ }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignorieren */ } };
@@ -47,14 +47,14 @@
   const ci = () => S.checkin || { intents: [], mood: 'ruhig', start: 'sperr', focus: [] };
   const has = (i) => ci().intents.includes(i);
   const mood = () => ci().mood;
-  const suggested = () => (mood() === 'leer' ? 'A' : mood() === 'froh' ? 'B' : null);
+  const suggested = () => null;
   const nightById = (id) => (id[0] === 's' ? C.sperr : C.rauh)[parseInt(id.slice(1), 10) - 1];
-  function perspFor(night) {
+  function perspFor(night, all) {
     // „Wirkt in: 4. Sperrnacht, 4. und 5. Rauhnacht“ auswerten
     const out = [];
-    const focus = ci().focus || [];
+    const focus = (S.pick && S.pick[night.id]) || [];
     C.perspektiven.forEach((p) => {
-      if (!focus.includes(p.title)) return;
+      if (!all && !focus.includes(p.title)) return;
       const parts = p.wirkt.split(/,\s*/);
       let hit = false;
       parts.forEach((part) => {
@@ -140,8 +140,7 @@
     }).join('') + `</div>`;
   }
   function moodLine() {
-    if (mood() === 'leer') return '<p class="note">Heute genügt auch wenig.</p>';
-    if (mood() === 'voll') return '<p class="note">Bevor du beginnst: drei lange Atemzüge, eine Hand auf dem Bauch.</p>';
+
     return '';
   }
   function abButtons(href, dark) {
@@ -225,16 +224,21 @@
     }
     h += `<div class="pad stack g22" style="padding-top:26px">`;
     h += `<p class="timenote">${ico.clock}<span>Für die Übungen dieser ${sperr ? 'Sperrnacht' : 'Rauhnacht'} hast du den ganzen Tag Zeit, von 00:01 bis 23:59 Uhr.</span></p>`;
-    if (mood() === 'leer') h += `<p class="pill-note">Heute genügt auch wenig.</p>`;
-    if (mood() === 'voll') h += `<p class="pill-note">Zum Ankommen: drei lange Atemzüge, eine Hand auf dem Bauch.</p>`;
+    h += `<p class="pill-note">Zum Ankommen: drei lange Atemzüge, eine Hand auf dem Bauch.</p>`;
     h += `<p class="einstieg">${esc(n.einstieg)}</p>`;
     if (n.quote) h += `<blockquote class="quote">${esc(n.quote)}</blockquote>`;
+    const options = perspFor(n, true);
+    if (options.length) {
+      const picked = (S.pick[n.id] || []);
+      h += `<section class="stack g10"><h2 class="it" style="font-size:22px">Was passt gerade zu dir?</h2><p class="small muted">Wenn du magst, wähle aus, was zu deinem Leben gerade passt. Dann bekommst du heute ein paar Fragen dazu.</p><div class="chips">${options.map((p) => `<button type="button" class="chip" data-pick="${esc(p.title)}" aria-pressed="${picked.includes(p.title)}">${esc(p.title)}</button>`).join('')}</div></section>`;
+    }
     const s = suggested();
     h += `<div class="seg" role="group" aria-label="Wie viel Zeit möchtest du dir nehmen?"><button type="button" data-v="A" aria-pressed="${variant === 'A'}">${s === 'A' ? '<span class="rec">Vorschlag</span>' : ''}<span style="font-weight:500">A · Kleiner Impuls</span><small>5 bis 10 Minuten</small></button><button type="button" data-v="B" aria-pressed="${variant === 'B'}">${s === 'B' ? '<span class="rec">Vorschlag</span>' : ''}<span style="font-weight:500">B · Intensive Reise</span><small>20 bis 40 Minuten</small></button></div>`;
     const items = n[variant].slice();
     if (variant === 'B' && !sperr && has('manifest') && [1, 9, 11, 12].includes(n.n)) h += exBlock({ label: 'Für dich zuerst', text: 'Bevor du schreibst: die Visualisierung des Wunschlebens, zehn Minuten mit geschlossenen Augen.', link: 'med/wunschleben' }, 'sage');
-    const moreQs = variant === 'B' ? persp.flatMap((p) => p.fragen) : [];
+    const moreQs = variant === 'B' ? persp.flatMap((p) => p.fragen) : persp.map((p) => p.fragen[0]);
     const photoCard = sperr ? `<div class="ex photoex"><div class="row g12"><span class="badge">${ico.cam}</span><span class="lab">Mein Jahr in Bildern</span></div><p>Such dir 2 bis 3 Fotos aus dem ${n.month} heraus, ganz gleich, ob besonders oder alltäglich, schön oder schwer. Sammle sie in einem Album auf deinem Handy, oder druck sie aus und kleb sie in dein Buch.${n.n === 12 ? ' Heute wählst du zusätzlich dein Foto des Jahres.' : ''}</p><a class="more" href="#/bilder">Fragen zur Bildbetrachtung</a></div>` : '';
+    if (variant === 'A') h += `<p class="small muted" style="text-align:center;margin-top:-8px">Heute genügt auch wenig.</p>`;
     h += `<section class="stack g16" aria-label="${variant === 'A' ? 'Kleiner Impuls' : 'Intensive Reise'}">${itemsBlock(items, moreQs, photoCard)}</section>`;
     extras.forEach((e) => { h += exBlock(e, 'dark'); });
     h += `</div>`;
@@ -398,7 +402,7 @@
   /* ---------- Kompakter Jahresrückblick ---------- */
   let rbV = null;
   function review() {
-    const R = C.rueckblick; const v = rbV || (mood() === 'leer' ? 'A' : 'B');
+    const R = C.rueckblick; const v = rbV || 'B';
     const keepA = [1, 3, 4, 7, 8, 10];
     let i = 0; const st = [];
     R.stationen.forEach((s) => {
@@ -444,14 +448,13 @@
       ['ue', 'Auch Träumen wurde in dieser Zeit eine besondere Bedeutung zugeschrieben. Was man in einer Rauhnacht träumte, sollte etwas über den passenden Monat erzählen.'],
       ['mo', 'Heute nutzen viele die Nächte als Spiegel: Jede Nacht steht für einen Monat des kommenden Jahres und lädt dich ein, ihn innerlich vorzubereiten. Was möchte ich im März erleben? Wie soll sich der Sommer anfühlen? Das ist eine Einladung, keine Vorhersage. Du schreibst dein Jahr nicht fest, du gibst ihm eine Richtung.']]],
     ['sperr', 'Was sind die Sperrnächte?', [
-      ['mo', 'Die Sperrnächte sind ein junger Begriff aus der heutigen spirituellen Praxis. In alten Quellen findet man ihn kaum. Gemeint sind zwölf Nächte vor den Rauhnächten. Oft werden sie vom 13. bis 24. Dezember gezählt, in dieser App beginnen sie schon mit der Nacht vom 8. auf den 9. Dezember.'],
+      ['mo', 'Die Sperrnächte sind ein junger Begriff aus der heutigen spirituellen Praxis. In alten Quellen findet man ihn kaum. Gemeint sind die zwölf Nächte vor den Rauhnächten, von der Nacht vom 8. auf den 9. Dezember bis zur Nacht vom 19. auf den 20. Dezember.'],
       ['mo', 'Sie werden als Zeit des Rückblicks genutzt. Jede Nacht gehört einem Monat des vergangenen Jahres: die erste dem Januar, die zwölfte dem Dezember. Du schaust in Ruhe zurück, würdigst, was war, auch das Schwere, und lässt los, was du nicht mitnehmen möchtest.'],
       ['app', 'Der Gedanke dahinter ist einfach: Bevor Neues kommen kann, darf das Alte gesehen werden. Wer sein Jahr bewusst abschließt, geht oft leichter und klarer in die Rauhnächte. Wenn dir zwölf Abende zu viel sind, findest du im Buch den kompakten Jahresrückblick für einen einzigen Tag.']]],
     ['zaehl', 'Wie diese App zählt', [
       ['app', 'Die Sperrnächte beginnen mit der Nacht vom 8. auf den 9. Dezember und enden mit der Nacht vom 19. auf den 20. Dezember. Deinen Rückblick machst du jeweils am Tag danach, also vom 9. bis 20. Dezember. Die erste Nacht steht für den Januar, die zwölfte für den Dezember des vergangenen Jahres.'],
       ['app', 'Vom 21. bis 24. Dezember bleiben dir ein paar ruhige Tage zum Durchatmen, für die Feiertagsvorbereitung und für deine 13 Wünsche.'],
-      ['app', 'Die Rauhnächte beginnen mit der Nacht vom 24. auf den 25. Dezember und enden mit der Nacht vom 4. auf den 5. Januar. Die Übungen machst du jeweils am Tag danach, also vom 25. Dezember bis zum 5. Januar. Die erste steht für den Januar, die zwölfte für den Dezember des neuen Jahres. Am 6. Januar folgt der Abschluss mit Integration und Danke.'],
-      ['re', 'Andere Traditionen beginnen schon mit der Thomasnacht am 21. Dezember oder mit Heiligabend, und manche zählen nur die vier großen Nächte. Keine Zählweise ist „richtig“. Wähle die, die sich für dich stimmig anfühlt, und bleib dann einfach dabei.']]],
+      ['app', 'Die Rauhnächte beginnen mit der Nacht vom 24. auf den 25. Dezember und enden mit der Nacht vom 4. auf den 5. Januar. Die Übungen machst du jeweils am Tag danach, also vom 25. Dezember bis zum 5. Januar. Die erste steht für den Januar, die zwölfte für den Dezember des neuen Jahres. Am 6. Januar folgt der Abschluss mit Integration und Danke.'],]],
     ['ab', 'Kleiner Impuls oder intensive Reise', [
       ['app', 'Jede Nacht hat zwei Wege. Der kleine Impuls braucht 5 bis 10 Minuten: eine Frage, eine kleine Übung, fertig. Die intensive Reise nimmt dich 20 bis 40 Minuten mit, mit mehr Fragen, einer Schreibübung und manchmal einer Meditation.'],
       ['app', 'A ist keine Kurzfassung von B, sondern hat eine eigene kleine Übung. Du entscheidest jeden Abend neu, wie viel Raum du heute hast. Gerade zwischen den Feiertagen ist mal mehr und mal weniger Zeit, und beides ist gut.'],
@@ -500,12 +503,10 @@
     if (d.intents.includes('manifest')) parts.push('In den Rauhnächten 1, 9, 11 und 12 kommt die Visualisierung des Wunschlebens dazu.');
     parts.push({ leer: 'Weil du erschöpft bist, schlägt dir die App meist den kleinen Impuls (A) vor.', voll: 'Weil viel passiert ist, beginnt jede Nacht mit einem kurzen Moment zum Ankommen.', ruhig: 'Du bekommst A und B gleichwertig angeboten.', froh: 'Die App schlägt dir öfter die intensive Reise (B) vor.' }[d.mood]);
     return `<header class="cihero"><img src="img/spiegel.jpg" alt=""><div class="veil"></div><div class="in">${first ? `<div class="topbar"><a class="iconbtn" href="#/" aria-label="Zurück" style="color:inherit">${ico.back}</a><span class="it t">Mein Rauhnächte Ritual</span><span class="spacer44"></span></div>` : backbar('#/', 'Zur Startseite', '')}
-      <div class="stack g8"><span class="kicker">${first ? 'Ersteinstellung' : 'Meine Einstellungen'}</span><h1 class="it">Wo stehst du gerade?</h1><p class="light" style="font-size:15px;color:#EFE3D3">Drei kurze Fragen, damit die Reise zu dir passt. Du kannst alles jederzeit wieder ändern.</p></div></div></header>
+      <div class="stack g8"><span class="kicker">${first ? 'Ersteinstellung' : 'Meine Einstellungen'}</span><h1 class="it">Wo stehst du gerade?</h1><p class="light" style="font-size:15px;color:#EFE3D3">Zwei kurze Fragen, damit die Reise zu dir passt. Du kannst alles jederzeit wieder ändern.</p></div></div></header>
       <div class="pad stack g28" style="padding-top:26px">
         <section class="stack g12"><h2 class="it" style="font-size:26px">Was ist dir in dieser Zeit wichtig?</h2><p class="small muted">Mehrere Antworten sind möglich.</p>${INTENTS.map(([id, t, s]) => { const on = d.intents.includes(id); return `<button type="button" class="check" data-intent="${id}" aria-pressed="${on}"><span class="box">${on ? ico.check : ''}</span><span><span class="tt">${t}</span><span class="ss">${s}</span></span></button>`; }).join('')}</section>
-        <section class="stack g12"><h2 class="it" style="font-size:26px">Wie geht es dir gerade?</h2><div class="moods">${MOODS.map(([id, t, s]) => `<button type="button" class="mood" data-mood="${id}" aria-pressed="${d.mood === id}"><span class="tt">${t}</span><span class="ss">${s}</span></button>`).join('')}</div></section>
         <section class="stack g12"><h2 class="it" style="font-size:26px">Wann möchtest du starten?</h2>${STARTS.map(([id, k, t, s]) => `<button type="button" class="check" data-start="${id}" aria-pressed="${d.start === id}"><span class="dot"></span><span><span class="kk">${k}</span><span class="tt">${t}</span><span class="ss">${s}</span></span></button>`).join('')}</section>
-        <section class="stack g12"><h2 class="it" style="font-size:26px">Magst du noch mehr erzählen?</h2><p class="small muted">Freiwillig. Passend dazu bekommst du in einzelnen Nächten ein paar Zusatzfragen.</p><div class="chips">${C.perspektiven.map((p) => `<button type="button" class="chip" data-focus="${esc(p.title)}" aria-pressed="${(d.focus || []).includes(p.title)}">${esc(p.title)}</button>`).join('')}</div></section>
         <button type="button" class="btn btn-terra" data-save style="width:100%">${first ? 'Los geht’s' : 'Speichern'}</button>
         ${first ? '' : `<button type="button" class="btn" data-reset style="width:100%;color:var(--muted);font-weight:400;font-size:14px">Alle Häkchen zurücksetzen</button>`}
       </div>`;
@@ -597,6 +598,7 @@
     if (ds.intent) { const a = draft.intents; const i = a.indexOf(ds.intent); if (i >= 0) a.splice(i, 1); else a.push(ds.intent); rerender(); return; }
     if (ds.mood) { draft.mood = ds.mood; rerender(); return; }
     if (ds.start) { draft.start = ds.start; rerender(); return; }
+    if (ds.pick) { const id = hash.split('/')[2]; const a = S.pick[id] = S.pick[id] || []; const i = a.indexOf(ds.pick); if (i >= 0) a.splice(i, 1); else a.push(ds.pick); save(); rerender(); return; }
     if (ds.focus) { draft.focus = draft.focus || []; const a = draft.focus; const i = a.indexOf(ds.focus); if (i >= 0) a.splice(i, 1); else a.push(ds.focus); rerender(); return; }
     if ('save' in ds) { const first = !S.checkin; S.checkin = draft; draft = null; save(); location.hash = first && S.checkin.start === 'rauh' && P.k === 'vor' ? '#/wuensche' : '#/'; if (!first) toast('Gespeichert'); return; }
     if ('reset' in ds) { if (confirm('Alle Häkchen zurücksetzen? Deine Antworten im Check-in bleiben.')) { S.done = {}; S.burned = {}; S.tasks = {}; S.ready = false; S.thanks = false; save(); toast('Zurückgesetzt'); } return; }
@@ -608,7 +610,7 @@
       <svg class="smoke" viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><filter id="wisp" x="-60%" y="-30%" width="220%" height="160%"><feTurbulence type="fractalNoise" baseFrequency="0.013 0.045" numOctaves="2" seed="7"></feTurbulence><feDisplacementMap in="SourceGraphic" scale="12"/><feGaussianBlur stdDeviation="2.6"/></filter><radialGradient id="emb"><stop offset="0" stop-color="#FFD9A0" stop-opacity=".9"/><stop offset=".5" stop-color="#F09A4E" stop-opacity=".35"/><stop offset="1" stop-color="#A4552F" stop-opacity="0"/></radialGradient></defs>
       <circle class="glow" cx="168" cy="398" r="30" fill="url(#emb)"/><g filter="url(#wisp)"><path class="sm" stroke-width="3.2" d="M168 396 C156 356 186 330 170 290 C156 256 186 232 172 196 C162 168 180 140 174 110"/><path class="sm s2" stroke-width="4" d="M168 396 C180 360 150 340 166 304 C180 272 152 250 164 214 C174 186 156 160 162 130"/><path class="sm s3" stroke-width="3.4" d="M168 396 C154 366 182 346 170 316 C160 288 184 268 172 236 C162 210 180 186 172 156"/><path class="sm s4" stroke-width="2.4" d="M168 396 C176 374 162 358 172 338 C182 318 164 302 174 282"/></g></svg>
       <div class="sc">${first ? '<div class="logo t1"><span class="it">R</span></div>' : ''}<span class="kicker t1">Mein</span><span class="it t1 nm">Rauhnächte</span><span class="kicker t1">Ritual</span>
-      ${first ? `<span class="ln t2"></span><p class="t3 intro">Zwölf Abende Rückblick, zwölf Nächte Ausblick und dein eigenes Buch.</p><p class="it t3 hi">Wie möchtest du beginnen?</p><div class="acts t3"><a class="btn btn-paper" href="#/weg"><span class="stack" style="align-items:center"><span>Ersteinstellung machen</span><small style="font-weight:300;font-size:12px">Wo stehst du gerade? Drei kurze Fragen</small></span></a><a class="btn btn-ghost-light" href="#/wissen"><span class="stack" style="align-items:center"><span>Erst einmal belesen</span><small style="font-weight:300;font-size:12px">Was sind die Rauhnächte?</small></span></a><a class="small" href="#/kalender" style="color:#E6D6C3;padding:8px 0">Kalender der Nächte ansehen</a></div>` : ''}</div></div>`;
+      ${first ? `<span class="ln t2"></span><p class="t3 intro">Zwölf Abende Rückblick, zwölf Nächte Ausblick und dein eigenes Buch.</p><p class="it t3 hi">Wie möchtest du beginnen?</p><div class="acts t3"><a class="btn btn-paper" href="#/weg"><span class="stack" style="align-items:center"><span>Ersteinstellung machen</span><small style="font-weight:300;font-size:12px">Wo stehst du gerade? Zwei kurze Fragen</small></span></a><a class="btn btn-ghost-light" href="#/wissen"><span class="stack" style="align-items:center"><span>Erst einmal belesen</span><small style="font-weight:300;font-size:12px">Was sind die Rauhnächte?</small></span></a><a class="small" href="#/kalender" style="color:#E6D6C3;padding:8px 0">Kalender der Nächte ansehen</a></div>` : ''}</div></div>`;
   }
   function showSplash(first) {
     if (first) {
