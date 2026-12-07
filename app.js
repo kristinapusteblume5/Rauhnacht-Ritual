@@ -75,6 +75,7 @@
     check: '<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12l5 5 9-10"/></svg>',
     gear: '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#A4552F" stroke-width="1.4" style="flex:none"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
     cam: '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="6" width="18" height="14" rx="2"/><circle cx="12" cy="13" r="3.5"/><path d="M8 6l1.5-2h5L16 6"/></svg>',
+    moon: '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>',
     flame: '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 3c1 3 5 5 5 10a5 5 0 0 1-10 0c0-3 2-4 2-7 1.5 1 2 2 2 3 0-2 0-4 1-6z"/></svg>'
   };
   const NAV = [
@@ -91,7 +92,7 @@
   const backbar = (href, label, date) => `<div class="topbar"><a class="iconbtn" href="${href}" aria-label="${esc(label)}" style="color:inherit">${ico.back}</a><span class="small" style="opacity:.85">${esc(date || '')}</span><span class="spacer44"></span></div>`;
   const nightLabel = (n) => n.n + '. ' + (n.kind === 'sperr' ? 'Sperrnacht' : 'Rauhnacht');
   function linkFor(l) { const [t, id] = l.split('/'); return t === 'med' ? '#/med/' + id : '#/ritual/' + id; }
-  const KEEP_RIT = ['raeuchern', 'wuensche'];
+  const KEEP_RIT = ['raeuchern', 'wuensche', 'traeume'];
   function exBlock(it, cls) {
     if (it.link && it.link.startsWith('ritual/') && !KEEP_RIT.includes(it.link.split('/')[1])) {
       const r = C.rituale.find((x) => x.id === it.link.split('/')[1]);
@@ -130,16 +131,23 @@
     const cA = dark ? 'btn-paper' : 'btn-terra', cB = dark ? 'btn-ghost-light' : 'btn-line';
     return `<div class="ab"><a class="btn ${cA}" href="${href}/A">${a ? '<span class="hint">Vorschlag</span>' : ''}<span>Kleiner Impuls</span><small>A · 5 bis 10 Min</small></a><a class="btn ${cB}" href="${href}/B">${b ? '<span class="hint">Vorschlag</span>' : ''}<span>Intensive Reise</span><small>B · 20 bis 40 Min</small></a></div>`;
   }
+  function doneToday(n) {
+    const list = n.kind === 'sperr' ? C.sperr : C.rauh;
+    const next = list[n.n] || (n.kind === 'sperr' ? C.rauh[0] : null);
+    const wish = n.kind === 'rauh' && !S.burned[n.id] ? `<a class="small" href="#/nacht/${n.id}" style="color:var(--peach-l);font-weight:500;padding:4px 0">Hast du deinen Wunschzettel schon verbrannt?</a>` : '';
+    const nextTxt = next ? `<p class="note" style="opacity:.85">Morgen: ${nightLabel(next)} · ${esc(next.theme)}</p>` : '<p class="note" style="opacity:.85">Morgen: Integration und Danke</p>';
+    return `<span class="donebadge">${ico.check}<span>Heute erledigt</span></span><p class="it q">Schön, dass du dir heute<br>Zeit für dich genommen hast.</p>${wish}${nextTxt}<div class="actions"><a class="btn btn-ghost-light" href="#/nacht/${n.id}">Noch einmal ansehen</a></div>`;
+  }
   function home() {
     const c = ci();
     let hero = '', img = 'kerzen';
     const head = `<div class="in">${topbar(true)}<h1 class="it">Schön, dass du da bist.</h1>`;
     if (P.k === 'sperr' && c.start === 'sperr') {
       const n = C.sperr[P.n - 1];
-      hero = `${head}<span class="date">${fmt(T)}</span><span class="it num">${String(n.n).padStart(2, '0')}</span><span class="kicker of">von 12 Sperrnächten · Monat ${n.month}</span><span class="it theme">${esc(n.theme)}</span><span class="rule"></span>${moodLine()}<p class="it q">Wie viel Zeit möchte ich<br>heute investieren?</p>${abButtons('#/nacht/' + n.id, true)}</div>`;
+      hero = `${head}<span class="date">${fmt(T)}</span><span class="it num">${String(n.n).padStart(2, '0')}</span><span class="kicker of">von 12 Sperrnächten · Monat ${n.month}</span><span class="it theme">${esc(n.theme)}</span><span class="rule"></span>${S.done[n.id] ? doneToday(n) : moodLine() + '<p class="it q">Wie viel Zeit möchte ich<br>heute investieren?</p>' + abButtons('#/nacht/' + n.id, true)}</div>`;
     } else if (P.k === 'rauh') {
       const n = C.rauh[P.n - 1];
-      hero = `${head}<span class="date">${fmt(T)}</span><span class="it num">${String(n.n).padStart(2, '0')}</span><span class="kicker of">von 12 Rauhnächten · Monat ${n.month}</span><span class="it theme">${esc(n.theme)}</span><span class="rule"></span>${moodLine()}<p class="it q">Wie viel Zeit möchte ich<br>heute investieren?</p>${abButtons('#/nacht/' + n.id, true)}</div>`;
+      hero = `${head}<span class="date">${fmt(T)}</span><span class="it num">${String(n.n).padStart(2, '0')}</span><span class="kicker of">von 12 Rauhnächten · Monat ${n.month}</span><span class="it theme">${esc(n.theme)}</span><span class="rule"></span>${S.done[n.id] ? doneToday(n) : moodLine() + '<p class="it q">Wie viel Zeit möchte ich<br>heute investieren?</p>' + abButtons('#/nacht/' + n.id, true)}</div>`;
     } else if (P.k === 'integration') {
       hero = `${head}<span class="date">${fmt(T)}</span><span class="kicker k">Der Abschluss</span><span class="it theme">Integration</span><span class="rule"></span><p class="it q">${esc(C.integration.motto)}</p><div class="actions"><a class="btn btn-paper" href="#/integration">Zur Integration</a><a class="btn btn-ghost-light" href="#/danke">Danke</a></div></div>`;
     } else if (P.k === 'nach') {
@@ -225,6 +233,7 @@
       const txt = n.n === 12 ? 'Verbrenne heute deinen zwölften Zettel. Der dreizehnte bleibt übrig: Am 6. Januar öffnest du ihn.' : 'Zieh einen deiner Zettel und verbrenne ihn ungelesen in der feuerfesten Schale. Halte kurz inne: Du gibst diesen Wunsch ab.';
       h += `<section class="band band-ink" style="margin-top:26px"><span class="kicker" style="color:var(--peach)">Hauptritual</span><h2 class="it" style="font-size:26px;line-height:1.2">${label}</h2><p class="light" style="font-size:15px;color:#E6D6C3">${txt}</p><div class="wishbar" aria-hidden="true">${bars}</div><p class="small" style="color:#E6D6C3">${burned} von 12 Zetteln verbrannt</p><button type="button" class="toggle terra" data-burn="${n.id}" aria-pressed="${!!S.burned[n.id]}">${S.burned[n.id] ? ico.check + ' Heute verbrannt' : 'Ich habe heute einen Zettel verbrannt'}</button><a href="#/wuensche" class="small" style="color:var(--peach-l);font-weight:500;padding:4px 0">Zur Anleitung der 13 Wünsche</a></section>`;
     }
+    if (!sperr) h += `<div class="pad" style="padding-top:26px"><a class="rowlink" href="#/ritual/traeume" style="background:var(--card)"><span class="badge" style="background:var(--sage)">${ico.moon}</span><span class="stack g4" style="flex:1"><span class="kicker" style="color:var(--terra);font-size:11px">Morgen früh</span><span class="tt">Schreib deine Träume auf</span><span class="ss">Sie gehören zum ${n.month} des neuen Jahres.</span></span>${ico.right}</a></div>`;
     if (closing) h += `<section class="closing"><span class="kicker" style="color:var(--terra)">Zum Abschluss</span><p class="it t">${esc(closing.text)}</p></section>`;
     h += `<div class="pad stack g16"><button type="button" class="toggle" data-done="${n.id}" aria-pressed="${!!S.done[n.id]}">${S.done[n.id] ? ico.check + ' Erledigt, im Buch geschrieben' : 'Als erledigt markieren'}</button>`;
     h += `<div class="pager">${prev ? `<a href="#/nacht/${prev.id}"><span class="k">Zurück</span><span class="t">${nightLabel(prev)}</span></a>` : (sperr ? '<span></span>' : `<a href="#/nacht/s12"><span class="k">Zurück</span><span class="t">12. Sperrnacht</span></a>`)}${next ? `<a class="r" href="#/nacht/${next.id}"><span class="k">Weiter</span><span class="t">${nightLabel(next)}</span></a>` : (sperr ? `<a class="r" href="#/nacht/r1"><span class="k">Weiter</span><span class="t">1. Rauhnacht</span></a>` : `<a class="r" href="#/integration"><span class="k">Weiter</span><span class="t">Integration</span></a>`)}</div></div>`;
@@ -269,9 +278,9 @@
     const extra = st === 'tag' ? `<a class="rowlink" href="#/rueckblick"><span class="stack g4" style="flex:1"><span class="tt">Dein Rückblick-Tag</span><span class="ss">Ein Tag deiner Wahl vor dem 25. Dezember</span></span>${ico.right}</a>` : '';
     return `<header class="phead phead-paper">${backbar('#/', 'Zur Startseite', '')}<div class="ti"><span class="kicker">13. Dezember bis 6. Januar</span><h1 class="it">Kalender der Nächte</h1></div></header>
       <div class="pad stack g18">
-        <div class="legend"><span><i style="background:var(--sand)"></i>Sperrnächte</span><span><i style="background:var(--ink)"></i>Rauhnächte</span><span><i style="background:var(--sage)"></i>Abschluss</span></div>
+        <div class="legend"><span><i style="background:var(--sand)"></i>Sperrnächte</span><span><i style="background:var(--ink)"></i>Rauhnächte</span><span><i style="background:var(--sage)"></i>Abschluss</span><span><span class="ok"></span>Erledigt</span></div>
         <div class="wk">${['MO', 'DI', 'MI', 'DO', 'FR', 'SA', 'SO'].map((w) => `<span class="wd">${w}</span>`).join('')}${cells}</div>
-        <p class="small muted">Tippe auf einen Tag. Alle Nächte sind jederzeit offen, auch zum Nachholen.</p>
+        <p class="small muted">${(() => { const d = [...C.sperr, ...C.rauh].filter((x) => S.done[x.id]).length; return d ? `${d} von 24 Nächten erledigt. ` : ''; })()}Tippe auf einen Tag. Alle Nächte sind jederzeit offen, auch zum Nachholen.</p>
         <div id="calpanel">${panel}</div>
         ${extra}
         <a class="rowlink" href="#/wuensche"><span class="stack g4" style="flex:1"><span class="tt">Die 13 Wünsche</span><span class="ss">Vorbereiten bis zum 24. Dezember</span></span>${ico.right}</a>
@@ -321,17 +330,17 @@
   /* ---------- Rituale & Meditationen ---------- */
   let ritTab = 'r', ritOpen = 'raeuchern', medOpen = null;
   function rituals() {
-    const R = C.rituale.filter((r) => r.id === 'raeuchern');
+    const R = ['raeuchern', 'traeume'].map((id) => C.rituale.find((r) => r.id === id)).filter(Boolean);
     const rit = R.map((r) => {
       const open = ritOpen === r.id;
-      return `<div class="acc" id="r-${r.id}"><button type="button" aria-expanded="${open}" data-acc="${r.id}"><span class="tt">${esc(r.title)}</span>${ico.chev}</button>${open ? `<div class="body"><p class="muted" style="font-size:15px">${esc(r.bedeutung)}</p><div class="stack g4"><span class="kicker" style="color:var(--terra);font-size:11px">Das brauchst du</span><p style="font-size:15px">${esc(r.material)}</p></div><div class="stack g8"><span class="kicker" style="color:var(--terra);font-size:11px">So geht es</span><ol class="steps">${r.steps.map((s) => `<li><span>${esc(s)}</span></li>`).join('')}</ol></div></div>` : ''}</div>`;
+      return `<div class="acc" id="r-${r.id}"><button type="button" aria-expanded="${open}" data-acc="${r.id}"><span class="tt">${esc(r.title)}</span>${ico.chev}</button>${open ? `<div class="body"><p class="muted" style="font-size:15px">${esc(r.bedeutung)}</p><div class="stack g4"><span class="kicker" style="color:var(--terra);font-size:11px">Das brauchst du</span><p style="font-size:15px">${esc(r.material)}</p></div><div class="stack g8"><span class="kicker" style="color:var(--terra);font-size:11px">So geht es</span><ol class="steps">${r.steps.map((s) => `<li><span>${esc(s)}</span></li>`).join('')}</ol></div>${r.tipp ? `<div class="ex"><span class="lab">Wenn du dich an nichts erinnerst</span><p>${esc(r.tipp)}</p></div>` : ''}</div>` : ''}</div>`;
     }).join('');
     const colors = ['var(--clay)', 'var(--sage)', 'var(--ink)'];
     const med = C.meditationen.map((m, i) => {
       const bg = colors[i % 3], fg = i % 3 ? 'var(--paper)' : 'var(--ink)';
       return `<article class="stack g8" id="m-${m.id}" style="background:${bg};color:${fg};border-radius:22px;padding:20px${medOpen === m.id ? ';box-shadow:0 0 0 2px var(--terra)' : ''}"><div class="row between g12"><h3 class="it" style="font-size:24px;line-height:1.15">${esc(m.title)}</h3><span class="small" style="flex:none;border:1px solid currentColor;border-radius:14px;padding:3px 10px;opacity:.85">${m.min} Min</span></div><p style="font-size:15px;line-height:1.6">${esc(m.text)}</p></article>`;
     }).join('');
-    return `<header class="phead phead-paper"><div class="topbar"><span class="spacer44"></span><span></span><a class="iconbtn" href="#/kalender" aria-label="Kalender">${ico.cal}</a></div><div class="ti"><span class="kicker">Begleitmaterial</span><h1 class="it">Rituale</h1><p class="light muted" style="font-size:15px">Sie geben einem inneren Schritt eine äußere Form. Die 13 Wünsche sind das Hauptritual der Rauhnächte, das Räuchern ist freiwillig.</p></div></header>
+    return `<header class="phead phead-paper"><div class="topbar"><span class="spacer44"></span><span></span><a class="iconbtn" href="#/kalender" aria-label="Kalender">${ico.cal}</a></div><div class="ti"><span class="kicker">Begleitmaterial</span><h1 class="it">Rituale</h1><p class="light muted" style="font-size:15px">Sie geben einem inneren Schritt eine äußere Form. Die 13 Wünsche sind das Hauptritual der Rauhnächte, Räuchern und Traumritual sind freiwillig.</p></div></header>
       <div class="pad stack g22">
         <a class="photo-tile" href="#/wuensche" style="min-height:230px"><img src="img/wunschzettel.jpg" alt="" style="object-position:44% 60%"><span class="shade"></span><span class="kicker">Hauptritual der Rauhnächte</span><span class="it t" style="font-size:32px">Die 13 Wünsche</span><span class="small light" style="color:#EFE3D3">Anleitung, Formulierungstipps und Ablauf. Vorbereiten bis zum 24. Dezember.</span></a>
         <div class="tabs" role="group" aria-label="Bereich wählen"><button type="button" data-tab="r" aria-pressed="${ritTab === 'r'}">Rituale</button><button type="button" data-tab="m" aria-pressed="${ritTab === 'm'}">Meditationen</button></div>
@@ -399,14 +408,44 @@
   /* ---------- Wissen ---------- */
   const TAGS = { ue: ['Überlieferung', '#E2D2B2', '#3B2E24'], re: ['Regionaler Brauch', '#DDE2D4', '#5F6B54'], mo: ['Moderne Deutung', '#EED8C8', '#7A3A1E'], app: ['In dieser App', '#3A2A20', '#F5F0E6'] };
   const WISSEN = [
-    ['rauh', 'Was sind die Rauhnächte?', [['ue', 'So heißen die Nächte „zwischen den Jahren“, rund um Weihnachten bis zum Dreikönigstag am 6. Januar. Im Volksglauben galten sie als unruhige Zeit, in der man vorsichtig sein und bestimmte Arbeiten ruhen lassen sollte.'], ['re', 'Vor allem im Alpenraum und in Süddeutschland gibt es bis heute Bräuche wie das Ausräuchern von Haus und Stall oder Perchtenläufe.'], ['ue', 'Woher der Name kommt, ist nicht sicher geklärt. Verbreitet sind zwei Erklärungen: vom Räuchern oder vom alten Wort „rûch“ für haarig, mit Blick auf pelzige Gestalten im Brauchtum.']]],
-    ['zwoelf', 'Warum gerade zwölf Nächte?', [['ue', 'Eine häufig genannte Erklärung: Ein Mondjahr ist rund elf Tage kürzer als ein Sonnenjahr. Die übrigen Tage und zwölf Nächte gelten als „Zeit außerhalb der Zeit“. Historisch belegt ist diese Herleitung nicht eindeutig.'], ['re', 'Nicht überall werden zwölf Nächte begangen. Manche Regionen kennen nur vier besonders wichtige: die Thomasnacht, Heiligabend, Silvester und die Nacht vor Dreikönig.']]],
-    ['monate', 'Die Nächte und die Monate', [['ue', 'Im bäuerlichen Volksglauben las man am Wetter der einzelnen Nächte ab, wie die Monate des neuen Jahres werden.'], ['mo', 'Heute nutzen viele die Nächte als Spiegel: Jede Nacht steht für einen Monat des kommenden Jahres und lädt ein, ihn innerlich vorzubereiten. Das ist eine Einladung, keine Vorhersage.']]],
-    ['sperr', 'Was sind die Sperrnächte?', [['mo', 'Die Sperrnächte sind ein junger Begriff aus der heutigen spirituellen Praxis, in alten Quellen kaum zu finden. Gemeint sind die zwölf Nächte vor den Rauhnächten.'], ['mo', 'Sie werden als Zeit des Rückblicks genutzt: Jede Nacht gehört einem Monat des vergangenen Jahres. Erst würdigen und abschließen, dann mit den Rauhnächten nach vorne schauen.']]],
-    ['zaehl', 'Wie diese App zählt', [['app', 'Sperrnächte vom 13. bis 24. Dezember: die erste für den Januar, die zwölfte für den Dezember des vergangenen Jahres.'], ['app', 'Rauhnächte von der Nacht 25./26. Dezember bis 5./6. Januar: die erste für den Januar, die zwölfte für den Dezember des neuen Jahres. Am 6. Januar folgt der Abschluss.'], ['re', 'Andere Traditionen beginnen schon mit der Thomasnacht am 21. Dezember oder mit Heiligabend. Keine Zählweise ist „richtig“. Wähle die, die sich für dich stimmig anfühlt.']]],
-    ['ab', 'Kleiner Impuls oder intensive Reise', [['app', 'Jede Nacht hat zwei Wege: einen kleinen Impuls für 5 bis 10 Minuten und eine intensive Reise für 20 bis 40 Minuten. A ist keine Kurzfassung von B, sondern hat eine eigene Übung. Du entscheidest jeden Abend neu.'], ['app', 'Alle Fragen sind Angebote. Du darfst jede überspringen.']]],
-    ['traum', 'Träume und Intuition', [['ue', 'Träumen in den Rauhnächten wurde im Volksglauben besondere Bedeutung zugeschrieben.'], ['mo', 'Wenn du magst, leg dein Buch ans Bett und notiere morgens, was hängen geblieben ist, als Anlass zum Nachdenken, nicht als Botschaft, die du deuten musst.']]],
-    ['ritual', 'Rituale, Loslassen und Neubeginn', [['re', 'Räuchern, Kerzen, das Aufräumen von Haus und Gedanken vor dem neuen Jahr sind alte und neue Bräuche zugleich.'], ['mo', 'Rituale helfen, einem inneren Schritt eine äußere Form zu geben. In dieser App ist nur das Hauptritual, die 13 Wünsche, fest eingeplant. Alle anderen sind freiwillig, und du entscheidest, wie spirituell deine Reise wird.']]]
+    ['rauh', 'Was sind die Rauhnächte?', [
+      ['ue', 'Als Rauhnächte bezeichnet man die Nächte „zwischen den Jahren“, rund um Weihnachten bis zum Dreikönigstag am 6. Januar. Je nach Gegend heißen sie auch Zwölfnächte, Unternächte oder Glöckelnächte. Schon der Name „zwischen den Jahren“ erzählt, wie diese Tage empfunden wurden: als Zeit, die weder ganz zum alten noch ganz zum neuen Jahr gehört.'],
+      ['ue', 'Im Volksglauben galten diese Nächte als unruhig und ein wenig unheimlich. Man erzählte sich von der Wilden Jagd, die durch die Lüfte zieht, und von Frau Perchta oder Frau Holle, die nachsieht, ob im Haus alles in Ordnung ist. Deshalb sollten bestimmte Arbeiten ruhen: nicht spinnen, keine Wäsche aufhängen, nichts Großes beginnen. Was heute streng klingt, hatte auch eine freundliche Seite. In der dunkelsten Zeit des Jahres durfte man still werden.'],
+      ['re', 'Vor allem im Alpenraum und in Süddeutschland leben viele Bräuche bis heute: Haus und Stall werden ausgeräuchert, in Salzburg, Tirol und Bayern ziehen Perchten mit Masken und Glocken durch die Dörfer, um den Winter und alles Ungute zu vertreiben.'],
+      ['mo', 'Heute nutzen viele Menschen die Rauhnächte als Auszeit für sich selbst: zum Zurückschauen, Loslassen und Träumen. Diese App lädt dich genau dazu ein. Du musst an nichts glauben, um diese Zeit für dich wertvoll zu machen.']]],
+    ['name', 'Woher kommt der Name?', [
+      ['ue', 'Ganz sicher geklärt ist das nicht, und gerade das macht ihn so lebendig. Zwei Erklärungen werden besonders oft genannt.'],
+      ['ue', 'Die erste führt zum Rauch: In diesen Nächten wurden Haus, Hof und Stall ausgeräuchert, mit Weihrauch und heimischen Kräutern, oft begleitet von Gebeten und Weihwasser. Aus den „Rauchnächten“ wären dann die Rauhnächte geworden.'],
+      ['ue', 'Die zweite führt zum mittelhochdeutschen Wort „rûch“, das haarig oder pelzig bedeutet. Es erinnert an die zotteligen Gestalten im Brauchtum, an Perchten in Fellen und an die Wesen, die man in diesen Nächten unterwegs glaubte.'],
+      ['mo', 'Vielleicht stimmt beides ein wenig. Für deine Reise darfst du dir aussuchen, welches Bild dich mehr anspricht: den duftenden Rauch, der Räume klärt, oder die wilde, ungezähmte Zeit zwischen den Jahren.']]],
+    ['zwoelf', 'Warum gerade zwölf Nächte?', [
+      ['ue', 'Eine häufig genannte Erklärung kommt aus der Astronomie. Ein Mondjahr mit zwölf Mondmonaten hat rund 354 Tage, ein Sonnenjahr 365. Die elf Tage und zwölf Nächte, die dazwischen fehlen, galten als „Zeit außerhalb der Zeit“: Tage, die keinem Monat richtig gehören.'],
+      ['ue', 'Ob diese Herleitung historisch stimmt, ist nicht eindeutig belegt. Sie zeigt aber schön, worum es in den Rauhnächten geht: um einen Raum, der nicht zum Alltag zählt und in dem anderes möglich ist.'],
+      ['re', 'Nicht überall werden zwölf Nächte begangen. Manche Regionen kennen nur vier besonders wichtige: die Thomasnacht am 21. Dezember, die Christnacht, die Silvesternacht und die Nacht vor Dreikönig. In diesen vier Nächten wurde besonders gründlich geräuchert.']]],
+    ['monate', 'Die Nächte und die Monate', [
+      ['ue', 'Im bäuerlichen Volksglauben las man an den einzelnen Nächten ab, wie die Monate des neuen Jahres werden. Wie das Wetter in der ersten Nacht war, so sollte der Januar werden, die zweite Nacht stand für den Februar, und so ging es weiter bis zum Dezember. Diese Tage nannte man auch Lostage.'],
+      ['ue', 'Auch Träumen wurde in dieser Zeit eine besondere Bedeutung zugeschrieben. Was man in einer Rauhnacht träumte, sollte etwas über den passenden Monat erzählen.'],
+      ['mo', 'Heute nutzen viele die Nächte als Spiegel: Jede Nacht steht für einen Monat des kommenden Jahres und lädt dich ein, ihn innerlich vorzubereiten. Was möchte ich im März erleben? Wie soll sich der Sommer anfühlen? Das ist eine Einladung, keine Vorhersage. Du schreibst dein Jahr nicht fest, du gibst ihm eine Richtung.']]],
+    ['sperr', 'Was sind die Sperrnächte?', [
+      ['mo', 'Die Sperrnächte sind ein junger Begriff aus der heutigen spirituellen Praxis. In alten Quellen findet man ihn kaum. Gemeint sind die zwölf Nächte vor den Rauhnächten, vom 13. bis zum 24. Dezember.'],
+      ['mo', 'Sie werden als Zeit des Rückblicks genutzt. Jede Nacht gehört einem Monat des vergangenen Jahres: die erste dem Januar, die zwölfte dem Dezember. Du schaust in Ruhe zurück, würdigst, was war, auch das Schwere, und lässt los, was du nicht mitnehmen möchtest.'],
+      ['app', 'Der Gedanke dahinter ist einfach: Bevor Neues kommen kann, darf das Alte gesehen werden. Wer sein Jahr bewusst abschließt, geht oft leichter und klarer in die Rauhnächte. Wenn dir zwölf Abende zu viel sind, findest du im Buch den kompakten Jahresrückblick für einen einzigen Tag.']]],
+    ['zaehl', 'Wie diese App zählt', [
+      ['app', 'Die Sperrnächte gehen vom 13. bis zum 24. Dezember. Die erste steht für den Januar, die zwölfte für den Dezember des vergangenen Jahres.'],
+      ['app', 'Die Rauhnächte beginnen mit der Nacht vom 25. auf den 26. Dezember und enden mit der Nacht vom 5. auf den 6. Januar. Die erste steht für den Januar, die zwölfte für den Dezember des neuen Jahres. Am 6. Januar folgt der Abschluss mit Integration und Danke.'],
+      ['re', 'Andere Traditionen beginnen schon mit der Thomasnacht am 21. Dezember oder mit Heiligabend, und manche zählen nur die vier großen Nächte. Keine Zählweise ist „richtig“. Wähle die, die sich für dich stimmig anfühlt, und bleib dann einfach dabei.']]],
+    ['ab', 'Kleiner Impuls oder intensive Reise', [
+      ['app', 'Jede Nacht hat zwei Wege. Der kleine Impuls braucht 5 bis 10 Minuten: eine Frage, eine kleine Übung, fertig. Die intensive Reise nimmt dich 20 bis 40 Minuten mit, mit mehr Fragen, einer Schreibübung und manchmal einer Meditation.'],
+      ['app', 'A ist keine Kurzfassung von B, sondern hat eine eigene kleine Übung. Du entscheidest jeden Abend neu, wie viel Raum du heute hast. Gerade zwischen den Feiertagen ist mal mehr und mal weniger Zeit, und beides ist gut.'],
+      ['app', 'Alle Fragen sind Angebote. Du darfst jede überspringen, und ausgelassene Nächte kannst du jederzeit nachholen.']]],
+    ['traum', 'Träume und Intuition', [
+      ['ue', 'Im Volksglauben hatten die Träume der Rauhnächte eine besondere Kraft. Man glaubte, die Grenze zwischen den Welten sei in diesen Nächten dünner, und was man träume, gebe einen Blick auf das kommende Jahr frei. Jede Nacht gehörte dabei zu einem Monat.'],
+      ['mo', 'Heute nutzen viele das Traumtagebuch als Einladung, genauer auf ihre inneren Bilder zu hören. Leg dein Buch ans Bett und schreib morgens auf, was hängen geblieben ist, bevor der Tag beginnt. Die Anleitung findest du bei den Ritualen.'],
+      ['mo', 'Du musst nichts deuten. Lies deine Notizen am 6. Januar oder zu Beginn des jeweiligen Monats noch einmal und schau, was davon zu dir spricht. Ein Traum ist ein Anlass zum Nachdenken, keine Botschaft, die du entschlüsseln musst.']]],
+    ['ritual', 'Rituale, Loslassen und Neubeginn', [
+      ['re', 'Räuchern, Kerzen, das Aufräumen von Haus und Gedanken vor dem neuen Jahr: Viele Bräuche rund um die Rauhnächte sind alt, andere sind in den letzten Jahrzehnten dazugekommen. Gemeinsam ist ihnen, dass sie einen Übergang spürbar machen.'],
+      ['mo', 'Rituale geben einem inneren Schritt eine äußere Form. Wenn du einen Zettel verbrennst, eine Kerze anzündest oder morgens deine Träume aufschreibst, wird ein Gedanke zu etwas, das du tust. Eine Wirkung im wissenschaftlichen Sinn wird dabei nicht behauptet, aber viele erleben diese kleinen Handlungen als stärkend.'],
+      ['app', 'In dieser App ist nur das Hauptritual fest eingeplant: die 13 Wünsche. Das Räuchern und das Traumritual sind freiwillig. Du entscheidest, wie spirituell deine Reise wird.']]]
   ];
   let wOpen = 'rauh';
   function knowledge() {
