@@ -1,6 +1,6 @@
 /* Offline-Speicher. Immer zuerst das Netz, damit Änderungen sofort ankommen.
    Nur ohne Netz kommt die App aus dem Speicher. */
-const CACHE = 'rauhnaechte-v15';
+const CACHE = 'rauhnaechte-v17';
 const FILES = ["index.html", "styles.css", "app.js", "content.js", "manifest.webmanifest", "img/danke.jpg", "img/favicon-32.png", "img/herz.jpg", "img/huette.jpg", "img/icon-180.png", "img/icon-192.png", "img/icon-512.png", "img/kerzen.jpg", "img/klangschale.jpg", "img/kraeuterschale.jpg", "img/notizbuch.jpg", "img/raeucherbuendel.jpg", "img/raeucherschale.jpg", "img/schneeflocke.jpg", "img/schreiben.jpg", "img/spiegel.jpg", "img/tasse.jpg", "img/winterwald.jpg", "img/wunschzettel.jpg", "fonts/italiana-400.woff2", "fonts/jost-300.woff2", "fonts/jost-400.woff2", "fonts/jost-500.woff2", "fonts/jost-600.woff2", "fonts/marcellus-400.woff2", "fonts/urbanist-400.woff2"];
 self.addEventListener('install', (e) => {
   self.skipWaiting();

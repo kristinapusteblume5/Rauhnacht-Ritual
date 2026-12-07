@@ -311,3 +311,11 @@ nav.tabbar a[aria-current=page]{color:var(--terra);font-weight:500}
 .cihero .topbar{color:var(--paper)}
 .cihero .kicker{color:var(--peach)}
 .cihero h1{font-size:38px;line-height:1.05}
+
+.ex .opt{margin-top:10px;padding-top:12px;border-top:1px solid rgba(122,58,30,.18);display:flex;flex-direction:column;gap:4px}
+.ex .opt .lab{color:var(--sage-d)}
+.photoex .badge{width:36px;height:36px}
+
+.closing .t{font-size:22px;line-height:1.35}
+
+.timenote{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.5;color:var(--sage-d);background:var(--mist);border-radius:16px;padding:12px 14px}
