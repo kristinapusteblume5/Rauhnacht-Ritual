@@ -319,3 +319,5 @@ nav.tabbar a[aria-current=page]{color:var(--terra);font-weight:500}
 .closing .t{font-size:22px;line-height:1.35}
 
 .timenote{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.5;color:var(--sage-d);background:var(--mist);border-radius:16px;padding:12px 14px}
+
+.day.pause{background:transparent;color:var(--muted);border:1px dashed var(--line2)}

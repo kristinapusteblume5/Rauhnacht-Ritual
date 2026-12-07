@@ -1,6 +1,6 @@
 # Mein Rauhnächte Ritual
 
-Eine Web-App, die durch die Sperrnächte (13. bis 24. Dezember), die Rauhnächte (25. Dezember bis 5. Januar) und den Abschluss am 6. Januar begleitet. Geschrieben wird im eigenen Buch. Die App merkt sich nur die Antworten im Check-in und die Häkchen, und zwar lokal auf dem jeweiligen Handy. Es gibt keine Konten, kein Tracking und keine Daten auf einem Server.
+Eine Web-App, die durch die Sperrnächte (Nächte vom 8./9. bis 19./20. Dezember), die Rauhnächte (25. Dezember bis 5. Januar) und den Abschluss am 6. Januar begleitet. Geschrieben wird im eigenen Buch. Die App merkt sich nur die Antworten im Check-in und die Häkchen, und zwar lokal auf dem jeweiligen Handy. Es gibt keine Konten, kein Tracking und keine Daten auf einem Server.
 
 ## Auf Vercel veröffentlichen
 
@@ -24,7 +24,7 @@ Hänge `?datum=2026-12-27` an die Adresse, dann verhält sich die App wie an die
 
 Beispiele:
 - `?datum=2026-12-07` zeigt die Zeit vor dem Start mit Countdown.
-- `?datum=2026-12-15` zeigt die 3. Sperrnacht.
+- `?datum=2026-12-11` zeigt die 3. Sperrnacht.
 - `?datum=2026-12-27` zeigt die 3. Rauhnacht.
 - `?datum=2027-01-06` zeigt Integration und Danke.
 

@@ -31,9 +31,10 @@
   const D = (m, d, y) => new Date(y == null ? Y : y, m - 1, d);
   const dayDiff = (a, b) => Math.round((b - a) / 86400000);
   function phase() {
-    const s1 = D(12, 13), r1 = D(12, 25), end = D(1, 6, Y + 1);
+    const s1 = D(12, 9), sEnd = D(12, 21), r1 = D(12, 25), end = D(1, 6, Y + 1);
     if (T < s1) return { k: 'vor', days: dayDiff(T, s1), toRauh: dayDiff(T, r1) };
-    if (T < r1) { const n = T.getDate() - 12; return { k: 'sperr', n, toRauh: dayDiff(T, r1) }; }
+    if (T < sEnd) { const n = T.getDate() - 8; return { k: 'sperr', n, toRauh: dayDiff(T, r1) }; }
+    if (T < r1) return { k: 'zwischen', toRauh: dayDiff(T, r1) };
     if (T < end) { const n = T.getMonth() === 11 ? T.getDate() - 24 : T.getDate() + 7; return { k: 'rauh', n }; }
     if (+T === +end) return { k: 'integration' };
     return { k: 'nach' };
@@ -176,7 +177,7 @@
       const isSperrStart = c.start === 'sperr' && P.k === 'vor';
       const days = isSperrStart ? P.days : toR;
       const what = isSperrStart ? 'bis zur ersten Sperrnacht' : 'bis zur ersten Rauhnacht';
-      const lead = c.start === 'tag' ? 'Nimm dir einen Tag für dein ganzes Jahr und bereite in Ruhe deine 13 Wünsche vor.' : c.start === 'rauh' ? 'Bis dahin bereitest du in Ruhe deine 13 Wünsche vor.' : 'Am 13. Dezember beginnt die erste Sperrnacht. Bis dahin richtest du dein Buch ein und bereitest deine 13 Wünsche vor.';
+      const lead = c.start === 'tag' ? 'Nimm dir einen Tag für dein ganzes Jahr und bereite in Ruhe deine 13 Wünsche vor.' : c.start === 'rauh' ? 'Bis dahin bereitest du in Ruhe deine 13 Wünsche vor.' : (P.k === 'zwischen' && c.start === 'sperr' ? 'Deine zwölf Sperrnächte liegen hinter dir. Nimm dir diese Tage zum Durchatmen und bereite in Ruhe deine 13 Wünsche vor.' : 'Am 9. Dezember beginnt die erste Sperrnacht. Bis dahin richtest du dein Buch ein und bereitest deine 13 Wünsche vor.');
       const acts = [];
       if (!S.checkin) acts.push('<a class="btn btn-paper" href="#/weg">Wo stehst du gerade?</a>');
       if (c.start === 'tag') acts.push(`<a class="btn ${acts.length ? 'btn-ghost-light' : 'btn-paper'}" href="#/rueckblick">Zum Rückblick-Tag</a>`);
@@ -255,14 +256,15 @@
   let calSel = null;
   function kindOf(d) {
     const m = d.getMonth() + 1, x = d.getDate();
-    if (m === 12 && x >= 13 && x <= 24) return { k: 'sperr', n: x - 12 };
+    if (m === 12 && x >= 9 && x <= 20) return { k: 'sperr', n: x - 8 };
+    if (m === 12 && x >= 21 && x <= 24) return { k: 'pause' };
     if (m === 12 && x >= 25) return { k: 'rauh', n: x - 24 };
     if (m === 1 && x <= 5) return { k: 'rauh', n: x + 7 };
     if (m === 1 && x === 6) return { k: 'end' };
     return { k: 'off' };
   }
   function calendar() {
-    const start = D(12, 13); const first = new Date(start); first.setDate(first.getDate() - ((first.getDay() + 6) % 7));
+    const start = D(12, 9); const first = new Date(start); first.setDate(first.getDate() - ((first.getDay() + 6) % 7));
     const last = D(1, 6, Y + 1); const end = new Date(last); end.setDate(end.getDate() + (6 - ((end.getDay() + 6) % 7)));
     const days = []; for (let d = new Date(first); d <= end; d.setDate(d.getDate() + 1)) days.push(new Date(d));
     if (!calSel) { const inRange = T >= first && T <= end && kindOf(T).k !== 'off'; calSel = inRange ? T.toDateString() : (ci().start === 'sperr' ? start : D(12, 25)).toDateString(); }
@@ -278,18 +280,20 @@
     const dt = sd.getDate() + '. ' + MONTHS[sd.getMonth()];
     if (k.k === 'sperr') {
       const n = C.sperr[k.n - 1];
-      panel = `<div class="card-clay"><span class="kicker" style="color:var(--terra)">${nightLabel(n)} · ${dt} · ${n.month}</span><h2 class="it" style="font-size:30px;line-height:1.1">${esc(n.theme)}</h2><p class="it" style="font-size:19px">${esc(n.question)}</p><p class="small muted">${S.done[n.id] ? 'Erledigt. Deine Seite dazu steht in deinem Buch.' : 'Zuerst 2 bis 3 Fotos aus dem ' + n.month + ' heraussuchen, dann kurz oder intensiv.'}</p><a class="btn btn-ink" href="#/nacht/${n.id}">${S.done[n.id] ? 'Wieder öffnen' : 'Rückblick beginnen'}</a></div>`;
+      panel = `<div class="card-clay"><span class="kicker" style="color:var(--terra)">${nightLabel(n)} · ${n.date} · Monat ${n.month}</span><h2 class="it" style="font-size:30px;line-height:1.1">${esc(n.theme)}</h2><p class="it" style="font-size:19px">${esc(n.question)}</p><p class="small muted">${S.done[n.id] ? 'Erledigt. Deine Seite dazu steht in deinem Buch.' : 'Zuerst 2 bis 3 Fotos aus dem ' + n.month + ' heraussuchen, dann kurz oder intensiv.'}</p><a class="btn btn-ink" href="#/nacht/${n.id}">${S.done[n.id] ? 'Wieder öffnen' : 'Rückblick beginnen'}</a></div>`;
     } else if (k.k === 'rauh') {
       const n = C.rauh[k.n - 1];
       panel = `<div class="card-dark"><span class="kicker" style="color:var(--peach)">${nightLabel(n)} · ${n.date} · Monat ${n.month}</span><h2 class="it" style="font-size:30px;line-height:1.1">${esc(n.theme)}</h2><p class="it" style="font-size:19px;color:#EFE3D3">${esc(n.question)}</p><p class="small" style="color:#E6D6C3">${S.done[n.id] ? 'Erledigt. Deine Seite dazu steht in deinem Buch.' : 'Am Ende der Nacht verbrennst du einen Wunschzettel.'}</p><a class="btn btn-paper" href="#/nacht/${n.id}">${S.done[n.id] ? 'Wieder öffnen' : 'Zur Nacht'}</a></div>`;
+    } else if (k.k === 'pause') {
+      panel = `<div class="card-clay"><span class="kicker" style="color:var(--terra)">${dt} · Zwischen den Nächten</span><h2 class="it" style="font-size:30px;line-height:1.1">Zeit zum Durchatmen</h2><p class="small muted">Die Sperrnächte liegen hinter dir, die Rauhnächte beginnen in der Nacht vom 24. auf den 25. Dezember. Nutze diese Tage, um deine 13 Wünsche vorzubereiten.</p><a class="btn btn-ink" href="#/wuensche">Die 13 Wünsche vorbereiten</a></div>`;
     } else if (k.k === 'end') {
       panel = `<div class="card-sage"><span class="kicker" style="color:#F6E3CF">6. Januar · Integration</span><h2 class="it" style="font-size:30px;line-height:1.1">Was du mitnimmst</h2><p class="small" style="color:#ECEEE5">Blättere durch dein Buch, sammle deine Sterne und öffne den letzten Wunschzettel. Danach wartet eine letzte Seite auf dich: Danke.</p><a class="btn btn-paper" href="#/integration">Zum Abschluss</a></div>`;
     }
     const st = ci().start;
     const extra = st === 'tag' ? `<a class="rowlink" href="#/rueckblick"><span class="stack g4" style="flex:1"><span class="tt">Dein Rückblick-Tag</span><span class="ss">Ein Tag deiner Wahl vor dem 25. Dezember</span></span>${ico.right}</a>` : '';
-    return `<header class="phead phead-paper">${backbar('#/', 'Zur Startseite', '')}<div class="ti"><span class="kicker">13. Dezember bis 6. Januar</span><h1 class="it">Kalender der Nächte</h1></div></header>
+    return `<header class="phead phead-paper">${backbar('#/', 'Zur Startseite', '')}<div class="ti"><span class="kicker">9. Dezember bis 6. Januar</span><h1 class="it">Kalender der Nächte</h1></div></header>
       <div class="pad stack g18">
-        <div class="legend"><span><i style="background:var(--sand)"></i>Sperrnächte</span><span><i style="background:var(--ink)"></i>Rauhnächte</span><span><i style="background:var(--sage)"></i>Abschluss</span><span><span class="ok"></span>Erledigt</span></div>
+        <div class="legend"><span><i style="background:var(--sand)"></i>Sperrnächte</span><span><i style="background:var(--ink)"></i>Rauhnächte</span><span><i style="background:transparent;border:1px dashed var(--line2);box-sizing:border-box"></i>Pause</span><span><i style="background:var(--sage)"></i>Abschluss</span><span><span class="ok"></span>Erledigt</span></div>
         <div class="wk">${['MO', 'DI', 'MI', 'DO', 'FR', 'SA', 'SO'].map((w) => `<span class="wd">${w}</span>`).join('')}${cells}</div>
         <p class="small muted">${(() => { const d = [...C.sperr, ...C.rauh].filter((x) => S.done[x.id]).length; return d ? `${d} von 24 Nächten erledigt. ` : ''; })()}Tippe auf einen Tag. Alle Nächte sind jederzeit offen, auch zum Nachholen.</p>
         <div id="calpanel">${panel}</div>
@@ -440,11 +444,12 @@
       ['ue', 'Auch Träumen wurde in dieser Zeit eine besondere Bedeutung zugeschrieben. Was man in einer Rauhnacht träumte, sollte etwas über den passenden Monat erzählen.'],
       ['mo', 'Heute nutzen viele die Nächte als Spiegel: Jede Nacht steht für einen Monat des kommenden Jahres und lädt dich ein, ihn innerlich vorzubereiten. Was möchte ich im März erleben? Wie soll sich der Sommer anfühlen? Das ist eine Einladung, keine Vorhersage. Du schreibst dein Jahr nicht fest, du gibst ihm eine Richtung.']]],
     ['sperr', 'Was sind die Sperrnächte?', [
-      ['mo', 'Die Sperrnächte sind ein junger Begriff aus der heutigen spirituellen Praxis. In alten Quellen findet man ihn kaum. Gemeint sind die zwölf Nächte vor den Rauhnächten, vom 13. bis zum 24. Dezember.'],
+      ['mo', 'Die Sperrnächte sind ein junger Begriff aus der heutigen spirituellen Praxis. In alten Quellen findet man ihn kaum. Gemeint sind zwölf Nächte vor den Rauhnächten. Oft werden sie vom 13. bis 24. Dezember gezählt, in dieser App beginnen sie schon mit der Nacht vom 8. auf den 9. Dezember.'],
       ['mo', 'Sie werden als Zeit des Rückblicks genutzt. Jede Nacht gehört einem Monat des vergangenen Jahres: die erste dem Januar, die zwölfte dem Dezember. Du schaust in Ruhe zurück, würdigst, was war, auch das Schwere, und lässt los, was du nicht mitnehmen möchtest.'],
       ['app', 'Der Gedanke dahinter ist einfach: Bevor Neues kommen kann, darf das Alte gesehen werden. Wer sein Jahr bewusst abschließt, geht oft leichter und klarer in die Rauhnächte. Wenn dir zwölf Abende zu viel sind, findest du im Buch den kompakten Jahresrückblick für einen einzigen Tag.']]],
     ['zaehl', 'Wie diese App zählt', [
-      ['app', 'Die Sperrnächte gehen vom 13. bis zum 24. Dezember. Die erste steht für den Januar, die zwölfte für den Dezember des vergangenen Jahres.'],
+      ['app', 'Die Sperrnächte beginnen mit der Nacht vom 8. auf den 9. Dezember und enden mit der Nacht vom 19. auf den 20. Dezember. Deinen Rückblick machst du jeweils am Tag danach, also vom 9. bis 20. Dezember. Die erste Nacht steht für den Januar, die zwölfte für den Dezember des vergangenen Jahres.'],
+      ['app', 'Vom 21. bis 24. Dezember bleiben dir ein paar ruhige Tage zum Durchatmen, für die Feiertagsvorbereitung und für deine 13 Wünsche.'],
       ['app', 'Die Rauhnächte beginnen mit der Nacht vom 24. auf den 25. Dezember und enden mit der Nacht vom 4. auf den 5. Januar. Die Übungen machst du jeweils am Tag danach, also vom 25. Dezember bis zum 5. Januar. Die erste steht für den Januar, die zwölfte für den Dezember des neuen Jahres. Am 6. Januar folgt der Abschluss mit Integration und Danke.'],
       ['re', 'Andere Traditionen beginnen schon mit der Thomasnacht am 21. Dezember oder mit Heiligabend, und manche zählen nur die vier großen Nächte. Keine Zählweise ist „richtig“. Wähle die, die sich für dich stimmig anfühlt, und bleib dann einfach dabei.']]],
     ['ab', 'Kleiner Impuls oder intensive Reise', [
@@ -481,7 +486,7 @@
   ];
   const MOODS = [['leer', 'Erschöpft', 'Ich brauche vor allem Ruhe.'], ['voll', 'Aufgewühlt', 'Es ist viel passiert.'], ['ruhig', 'Ausgeglichen', 'Ich bin bereit hinzuschauen.'], ['froh', 'Voller Vorfreude', 'Ich spüre Lust auf Neues.']];
   const STARTS = [
-    ['sperr', 'Ab 13. Dezember', 'Mit den Sperrnächten', 'Zwölf Abende, zwölf Monate: Du reflektierst dein Jahr intensiv, bevor die Rauhnächte beginnen.'],
+    ['sperr', 'Ab 9. Dezember', 'Mit den Sperrnächten', 'Zwölf Abende, zwölf Monate: Du reflektierst dein Jahr intensiv, bevor die Rauhnächte beginnen.'],
     ['tag', 'Ein Tag deiner Wahl', 'Mit einem Rückblick-Tag', 'Du nimmst dir einmal bewusst Zeit für dein ganzes Jahr, irgendwann vor dem 25. Dezember.'],
     ['rauh', 'Ab 25. Dezember', 'Direkt mit den Rauhnächten', 'Vorher bereitest du in Ruhe deine 13 Wünsche vor, wie alle anderen auch.']
   ];
@@ -489,7 +494,7 @@
     if (!draft) draft = JSON.parse(JSON.stringify(ci()));
     const d = draft; const first = !S.checkin;
     const parts = [];
-    parts.push({ sperr: 'Dein Kalender beginnt am 13. Dezember mit der ersten Sperrnacht.', tag: 'Du legst dir einen Rückblick-Tag vor dem 25. Dezember. Danach folgen die Rauhnächte.', rauh: 'Bis zum 24. Dezember bereitest du deine 13 Wünsche vor. Am 25. Dezember beginnt die erste Rauhnacht.' }[d.start]);
+    parts.push({ sperr: 'Dein Kalender beginnt am 9. Dezember mit der ersten Sperrnacht.', tag: 'Du legst dir einen Rückblick-Tag vor dem 25. Dezember. Danach folgen die Rauhnächte.', rauh: 'Bis zum 24. Dezember bereitest du deine 13 Wünsche vor. Am 25. Dezember beginnt die erste Rauhnacht.' }[d.start]);
     if (d.intents.includes('wuerdigen')) parts.push('In den Sperrnächten liegt der Blick besonders auf dem, was gut war.');
     if (d.intents.includes('loslassen')) parts.push('Die 10. Sperrnacht gehört ganz dem Loslassen.');
     if (d.intents.includes('manifest')) parts.push('In den Rauhnächten 1, 9, 11 und 12 kommt die Visualisierung des Wunschlebens dazu.');
