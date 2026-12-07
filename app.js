@@ -91,7 +91,13 @@
   const backbar = (href, label, date) => `<div class="topbar"><a class="iconbtn" href="${href}" aria-label="${esc(label)}" style="color:inherit">${ico.back}</a><span class="small" style="opacity:.85">${esc(date || '')}</span><span class="spacer44"></span></div>`;
   const nightLabel = (n) => n.n + '. ' + (n.kind === 'sperr' ? 'Sperrnacht' : 'Rauhnacht');
   function linkFor(l) { const [t, id] = l.split('/'); return t === 'med' ? '#/med/' + id : '#/ritual/' + id; }
+  const KEEP_RIT = ['raeuchern', 'wuensche'];
   function exBlock(it, cls) {
+    if (it.link && it.link.startsWith('ritual/') && !KEEP_RIT.includes(it.link.split('/')[1])) {
+      const r = C.rituale.find((x) => x.id === it.link.split('/')[1]);
+      const steps = r && !/Zettel/.test(it.text) ? `<ol class="steps" style="margin-top:6px">${r.steps.map((x) => `<li><span>${esc(x)}</span></li>`).join('')}</ol>` : '';
+      return `<div class="ex ${cls || ''}">${it.label ? `<span class="lab">${esc(it.label)}</span>` : ''}<p>${esc(fill(it.text))}</p>${steps}</div>`;
+    }
     const more = it.link ? `<a class="more" href="${linkFor(it.link)}">${it.link.startsWith('med') ? 'Zur Meditation' : 'Zum Ritual'}</a>` : '';
     return `<div class="ex ${cls || ''}">${it.label ? `<span class="lab">${esc(it.label)}</span>` : ''}<p>${esc(fill(it.text))}</p>${more}</div>`;
   }
@@ -148,14 +154,14 @@
       const acts = [];
       if (!S.checkin) acts.push('<a class="btn btn-paper" href="#/weg">Wo stehst du gerade?</a>');
       if (c.start === 'tag') acts.push(`<a class="btn ${acts.length ? 'btn-ghost-light' : 'btn-paper'}" href="#/rueckblick">Zum Rückblick-Tag</a>`);
-      acts.push(`<a class="btn ${acts.length ? 'btn-ghost-light' : 'btn-paper'}" href="#/wuensche">Die 13 Wünsche vorbereiten</a>`);
-      hero = `${head}<span class="it num">${days}</span><span class="kicker k">${days === 1 ? 'Tag' : 'Tage'} ${what}</span><span class="date">${fmt(T)}</span><span class="rule"></span><p class="note">${lead}</p><div class="actions">${acts.join('')}</div></div>`;
+      acts.push(`<a class="btn ${acts.length ? 'btn-ghost-light' : 'btn-paper'}" href="#/wissen">Was sind die Rauhnächte?</a>`);
+      acts.push('<a class="btn btn-ghost-light" href="#/wuensche">Die 13 Wünsche vorbereiten</a>');
+      hero = `${head}<div class="count" role="text" aria-label="Noch ${days} ${days === 1 ? 'Tag' : 'Tage'} ${what}"><span class="kicker k">Noch</span><span class="cn"><span class="it num">${days}</span><span class="it unit">${days === 1 ? 'Tag' : 'Tage'}</span></span><span class="kicker k">${what}</span></div><span class="rule"></span><p class="note">${lead}</p><div class="actions">${acts.join('')}</div></div>`;
       img = 'huette';
     }
     const showKind = (P.k === 'vor' && c.start === 'sperr') || (P.k === 'sperr' && c.start === 'sperr') ? 'sperr' : 'rauh';
     const doneCount = (showKind === 'sperr' ? C.sperr : C.rauh).filter((n) => S.done[n.id]).length;
     const recos = [];
-    if (P.k === 'sperr' && P.n === 10 && has('loslassen')) recos.push(['ritual/loslassen', 'Für heute empfohlen', 'Das Loslassritual', 'loslassen']);
     if ((P.k === 'rauh' || P.k === 'integration') && has('wuerdigen')) recos.push(['bilder', 'Dein Jahresalbum', 'Mein Jahr in zwölf Bildern', 'bilder']);
     const recoHtml = recos.map(([h, k, t]) => `<a class="rowlink" href="#/${h}" style="background:var(--clay);border-color:var(--clay)"><span class="stack g4" style="flex:1"><span class="kicker" style="color:var(--terra);font-size:11px">${k}</span><span class="it" style="font-size:22px">${t}</span></span>${ico.right}</a>`).join('');
     return `<section class="hero"><img src="img/${img}.jpg" alt="">` + '<div class="veil"></div>' + hero + `</section>
@@ -168,7 +174,7 @@
           <a class="btn btn-paper" href="#/kalender" style="min-height:52px">${ico.cal}Zum Kalender</a>
         </section>
         <a class="photo-tile" href="#/rituale"><img src="img/kraeuterschale.jpg" alt=""><span class="shade"></span><span class="kicker">Begleitmaterial</span><span class="it t">Rituale und Meditationen</span></a>
-        <a class="rowlink" href="#/weg">${ico.gear}<span class="stack g4" style="flex:1"><span class="tt">Deinen Weg anpassen</span><span class="ss">Was dir wichtig ist und wann du startest</span></span>${ico.right}</a>
+        <a class="rowlink" href="#/weg">${ico.gear}<span class="stack g4" style="flex:1"><span class="tt">Deinen Weg anpassen</span><span class="ss">Anpassung deines Zeitinvests und deiner Tiefe</span></span>${ico.right}</a>
       </div>`;
   }
 
@@ -281,7 +287,7 @@
     { title: 'Kurz und klar', text: 'Ein Satz pro Zettel. Wenn du ihn nicht in einem Atemzug sagen kannst, teile ihn in zwei Wünsche.', before: 'Ich wünsche mir, dass es beruflich besser läuft und ich mehr verdiene und auch Zeit für Sport habe.', after: 'Meine Arbeit erfüllt mich und lässt mir Raum für mich.' }
   ];
   const FLOW = [
-    ['1', 'Bis 24. Dezember', 'Wünsche aufschreiben', 'Nimm dir einen ruhigen Abend dafür, oder sammle deine Wünsche nach und nach, bis alle dreizehn beisammen sind. Schreib auf jeden Zettel einen Wunsch, ohne zu sortieren, was wichtiger ist. Trag sie zugleich in die Liste hinten in deinem Buch ein, so kannst du sie später noch einmal anschauen.', 'var(--terra)', 'var(--terra-l)'],
+    ['1', 'Bis 24. Dezember', 'Wünsche aufschreiben', 'Nimm dir einen ruhigen Abend dafür, oder sammle deine Wünsche nach und nach, bis alle dreizehn beisammen sind. Schreib auf jeden Zettel einen Wunsch, ohne zu sortieren, was wichtiger ist.', 'var(--terra)', 'var(--terra-l)'],
     ['2', 'Danach', 'Falten und mischen', 'Falte alle Zettel gleich, sodass du sie nicht mehr unterscheiden kannst. Misch sie und leg sie in deinen Behälter.', 'var(--terra)', 'var(--terra-l)'],
     ['3', 'In jeder Rauhnacht', 'Einen Zettel verbrennen', 'Zieh einen Zettel und verbrenne ihn, ohne ihn zu lesen. Halte kurz inne: Du gibst diesen Wunsch ab.', 'var(--sage)', 'var(--paper)'],
     ['4', '6. Januar', 'Den letzten öffnen', 'Nach zwölf Nächten bleibt ein Zettel übrig. Lies ihn: Um diesen Wunsch kümmerst du dich im neuen Jahr selbst.', 'var(--ink)', 'var(--paper)'],
@@ -315,19 +321,19 @@
   /* ---------- Rituale & Meditationen ---------- */
   let ritTab = 'r', ritOpen = 'raeuchern', medOpen = null;
   function rituals() {
-    const R = C.rituale.filter((r) => r.id !== 'wuensche');
+    const R = C.rituale.filter((r) => r.id === 'raeuchern');
     const rit = R.map((r) => {
       const open = ritOpen === r.id;
-      return `<div class="acc" id="r-${r.id}"><button type="button" aria-expanded="${open}" data-acc="${r.id}"><span class="tt">${esc(r.title)}</span>${ico.chev}</button>${open ? `<div class="body"><p class="muted" style="font-size:15px">${esc(r.bedeutung)}</p><div class="stack g4"><span class="kicker" style="color:var(--terra);font-size:11px">Das brauchst du</span><p style="font-size:15px">${esc(r.material)}</p></div><div class="stack g8"><span class="kicker" style="color:var(--terra);font-size:11px">So geht es</span><ol class="steps">${r.steps.map((s) => `<li><span>${esc(s)}</span></li>`).join('')}</ol></div><div class="ex"><span class="lab">Frage für dein Buch</span><p class="it" style="font-size:20px;line-height:1.3">${esc(r.frage)}</p></div><div class="ex line"><span class="lab">Einfache Alternative</span><p>${esc(r.alternative)}</p></div></div>` : ''}</div>`;
+      return `<div class="acc" id="r-${r.id}"><button type="button" aria-expanded="${open}" data-acc="${r.id}"><span class="tt">${esc(r.title)}</span>${ico.chev}</button>${open ? `<div class="body"><p class="muted" style="font-size:15px">${esc(r.bedeutung)}</p><div class="stack g4"><span class="kicker" style="color:var(--terra);font-size:11px">Das brauchst du</span><p style="font-size:15px">${esc(r.material)}</p></div><div class="stack g8"><span class="kicker" style="color:var(--terra);font-size:11px">So geht es</span><ol class="steps">${r.steps.map((s) => `<li><span>${esc(s)}</span></li>`).join('')}</ol></div></div>` : ''}</div>`;
     }).join('');
     const colors = ['var(--clay)', 'var(--sage)', 'var(--ink)'];
     const med = C.meditationen.map((m, i) => {
       const bg = colors[i % 3], fg = i % 3 ? 'var(--paper)' : 'var(--ink)';
       return `<article class="stack g8" id="m-${m.id}" style="background:${bg};color:${fg};border-radius:22px;padding:20px${medOpen === m.id ? ';box-shadow:0 0 0 2px var(--terra)' : ''}"><div class="row between g12"><h3 class="it" style="font-size:24px;line-height:1.15">${esc(m.title)}</h3><span class="small" style="flex:none;border:1px solid currentColor;border-radius:14px;padding:3px 10px;opacity:.85">${m.min} Min</span></div><p style="font-size:15px;line-height:1.6">${esc(m.text)}</p></article>`;
     }).join('');
-    return `<header class="phead phead-paper"><div class="topbar"><span class="spacer44"></span><span></span><a class="iconbtn" href="#/kalender" aria-label="Kalender">${ico.cal}</a></div><div class="ti"><span class="kicker">Begleitmaterial</span><h1 class="it">Rituale</h1><p class="light muted" style="font-size:15px">Sie geben einem inneren Schritt eine äußere Form. Bis auf die 13 Wünsche sind alle freiwillig, und zu jedem gibt es eine einfache Alternative.</p></div></header>
+    return `<header class="phead phead-paper"><div class="topbar"><span class="spacer44"></span><span></span><a class="iconbtn" href="#/kalender" aria-label="Kalender">${ico.cal}</a></div><div class="ti"><span class="kicker">Begleitmaterial</span><h1 class="it">Rituale</h1><p class="light muted" style="font-size:15px">Sie geben einem inneren Schritt eine äußere Form. Die 13 Wünsche sind das Hauptritual der Rauhnächte, das Räuchern ist freiwillig.</p></div></header>
       <div class="pad stack g22">
-        <a class="photo-tile" href="#/wuensche" style="min-height:230px"><img src="img/raeucherbuendel.jpg" alt=""><span class="shade"></span><span class="kicker">Hauptritual der Rauhnächte</span><span class="it t" style="font-size:32px">Die 13 Wünsche</span><span class="small light" style="color:#EFE3D3">Anleitung, Formulierungstipps und Ablauf. Vorbereiten bis zum 24. Dezember.</span></a>
+        <a class="photo-tile" href="#/wuensche" style="min-height:230px"><img src="img/wunschzettel.jpg" alt="" style="object-position:44% 60%"><span class="shade"></span><span class="kicker">Hauptritual der Rauhnächte</span><span class="it t" style="font-size:32px">Die 13 Wünsche</span><span class="small light" style="color:#EFE3D3">Anleitung, Formulierungstipps und Ablauf. Vorbereiten bis zum 24. Dezember.</span></a>
         <div class="tabs" role="group" aria-label="Bereich wählen"><button type="button" data-tab="r" aria-pressed="${ritTab === 'r'}">Rituale</button><button type="button" data-tab="m" aria-pressed="${ritTab === 'm'}">Meditationen</button></div>
         ${ritTab === 'r' ? `<div class="ex sage"><span class="lab">Feuer und Rauch</span><p>${esc(C.sicherheit)}</p></div><div>${rit}</div>` : `<p class="muted" style="font-size:15px">${esc(C.medIntro.replace(/^Die Anleitungen sind zum Selbstlesen oder später als Audio gedacht\. /, ''))}</p><div class="stack g12">${med}</div>`}
       </div>`;
@@ -433,7 +439,7 @@
     const parts = [];
     parts.push({ sperr: 'Dein Kalender beginnt am 13. Dezember mit der ersten Sperrnacht.', tag: 'Du legst dir einen Rückblick-Tag vor dem 25. Dezember. Danach folgen die Rauhnächte.', rauh: 'Bis zum 24. Dezember bereitest du deine 13 Wünsche vor. Am 25. Dezember beginnt die erste Rauhnacht.' }[d.start]);
     if (d.intents.includes('wuerdigen')) parts.push('In den Sperrnächten bekommst du zusätzlich eine Frage zu deinem Stolz.');
-    if (d.intents.includes('loslassen')) parts.push('Die 10. Sperrnacht und das Loslassritual werden dir besonders empfohlen.');
+    if (d.intents.includes('loslassen')) parts.push('Die 10. Sperrnacht zum Loslassen wird dir besonders empfohlen.');
     if (d.intents.includes('manifest')) parts.push('In den Rauhnächten 1, 9, 11 und 12 kommt die Visualisierung des Wunschlebens dazu.');
     parts.push({ leer: 'Weil du erschöpft bist, schlägt dir die App meist den kleinen Impuls (A) vor.', voll: 'Weil viel passiert ist, beginnt jede Nacht mit einem kurzen Moment zum Ankommen.', ruhig: 'Du bekommst A und B gleichwertig angeboten.', froh: 'Die App schlägt dir öfter die intensive Reise (B) vor.' }[d.mood]);
     return `<header class="phead phead-paper" style="padding-bottom:0">${first ? `<div class="topbar"><span class="spacer44"></span><span class="it t">Mein Rauhnächte Ritual</span><span class="spacer44"></span></div>` : backbar('#/', 'Zur Startseite', '')}
@@ -475,7 +481,7 @@
       </div>`;
   }
   function medOrRitual(kind, id) {
-    if (kind === 'med') { ritTab = 'm'; medOpen = id; } else { ritTab = 'r'; ritOpen = id === 'wuensche' ? ritOpen : id; if (id === 'wuensche') { location.hash = '#/wuensche'; return ''; } }
+    if (kind === 'med') { ritTab = 'm'; medOpen = id; } else { ritTab = 'r'; ritOpen = KEEP_RIT.includes(id) ? id : 'raeuchern'; if (id === 'wuensche') { location.hash = '#/wuensche'; return ''; } }
     return rituals();
   }
   function notFound() { return `<div class="pad stack g16" style="padding-top:80px"><h1 class="it" style="font-size:36px">Diese Seite gibt es nicht.</h1><a class="btn btn-ink" href="#/">Zur Startseite</a></div>`; }
@@ -484,7 +490,7 @@
   function render() {
     const h = location.hash.replace(/^#/, '') || '/';
     const p = h.split('/').filter(Boolean);
-    if (!S.checkin && p[0] !== 'weg') { location.replace('#/weg'); return; }
+    if (!S.checkin && !p[0]) { showSplash(true); return; }
     let html = '', active = '';
     switch (p[0]) {
       case undefined: html = home(); active = '#/'; break;
@@ -541,7 +547,25 @@
     if ('reset' in ds) { if (confirm('Alle Häkchen zurücksetzen? Deine Antworten im Check-in bleiben.')) { S.done = {}; S.burned = {}; S.tasks = {}; S.ready = false; S.thanks = false; save(); toast('Zurückgesetzt'); } return; }
   });
   window.addEventListener('hashchange', () => { if (!location.hash.startsWith('#/weg')) draft = null; render(); });
+  /* ---------- Startbildschirm ---------- */
+  function splashHtml(first) {
+    return `<div class="splash${first ? ' first' : ''}" id="splash"><img class="ph" src="img/raeucherbuendel.jpg" alt=""><div class="sv"></div>
+      <svg class="smoke" viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><filter id="wisp" x="-60%" y="-30%" width="220%" height="160%"><feTurbulence type="fractalNoise" baseFrequency="0.013 0.045" numOctaves="2" seed="7"><animate attributeName="baseFrequency" values="0.013 0.045;0.019 0.065;0.013 0.045" dur="8s" repeatCount="indefinite"/></feTurbulence><feDisplacementMap in="SourceGraphic" scale="12"/><feGaussianBlur stdDeviation="2.6"/></filter><radialGradient id="emb"><stop offset="0" stop-color="#FFD9A0" stop-opacity=".9"/><stop offset=".5" stop-color="#F09A4E" stop-opacity=".35"/><stop offset="1" stop-color="#A4552F" stop-opacity="0"/></radialGradient></defs>
+      <circle class="glow" cx="168" cy="398" r="30" fill="url(#emb)"/><g filter="url(#wisp)"><path class="sm" stroke-width="3.2" d="M168 396 C156 356 186 330 170 290 C156 256 186 232 172 196 C162 168 180 140 174 110"/><path class="sm s2" stroke-width="4" d="M168 396 C180 360 150 340 166 304 C180 272 152 250 164 214 C174 186 156 160 162 130"/><path class="sm s3" stroke-width="3.4" d="M168 396 C154 366 182 346 170 316 C160 288 184 268 172 236 C162 210 180 186 172 156"/><path class="sm s4" stroke-width="2.4" d="M168 396 C176 374 162 358 172 338 C182 318 164 302 174 282"/></g></svg>
+      <div class="sc">${first ? '<div class="logo t1"><span class="it">R</span></div>' : ''}<span class="kicker t1">Mein</span><span class="it t1 nm">Rauhnächte</span><span class="kicker t1">Ritual</span>
+      ${first ? `<span class="ln t2"></span><p class="t3 intro">Zwölf Abende Rückblick, zwölf Nächte Ausblick und dein eigenes Buch.</p><p class="it t3 hi">Wie möchtest du beginnen?</p><div class="acts t3"><a class="btn btn-paper" href="#/weg"><span class="stack" style="align-items:center"><span>Ersteinstellung machen</span><small style="font-weight:300;font-size:12px">Wo stehst du gerade? Drei kurze Fragen</small></span></a><a class="btn btn-ghost-light" href="#/wissen"><span class="stack" style="align-items:center"><span>Erst einmal belesen</span><small style="font-weight:300;font-size:12px">Was sind die Rauhnächte?</small></span></a><a class="small" href="#/kalender" style="color:#E6D6C3;padding:8px 0">Kalender der Nächte ansehen</a></div>` : ''}</div></div>`;
+  }
+  function showSplash(first) {
+    if (first) {
+      $('#main').innerHTML = splashHtml(true); $('#nav').innerHTML = ''; document.title = 'Mein Rauhnächte Ritual'; window.scrollTo(0, 0); return;
+    }
+    const wrap = document.createElement('div'); wrap.innerHTML = splashHtml(false); const el = wrap.firstElementChild;
+    document.body.appendChild(el);
+    const close = () => { el.classList.add('out'); setTimeout(() => el.remove(), 600); };
+    el.addEventListener('click', close); setTimeout(close, 2800);
+  }
   render();
+  showSplash(false);
 
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 })();
