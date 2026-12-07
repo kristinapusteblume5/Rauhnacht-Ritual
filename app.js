@@ -136,7 +136,7 @@
     const cur = P.k === kind ? P.n : 0;
     return `<div class="nights">` + list.map((n) => {
       const done = S.done[n.id], tod = n.n === cur;
-      return `<a class="ntile${done ? ' done' : ''}${tod ? ' today' : ''}" href="#/nacht/${n.id}" aria-label="${nightLabel(n)}, ${n.month}${done ? ', erledigt' : ''}${tod ? ', heute' : ''}"><span class="n">${n.n}</span><span class="m">${MS[n.n - 1]}</span></a>`;
+      return `<a class="ntile${done ? ' done' : ''}${tod ? ' today' : ''}" href="#/nacht/${n.id}" aria-label="${nightLabel(n)}, ${n.day}${done ? ', erledigt' : ''}${tod ? ', heute' : ''}"><span class="n">${n.n}</span><span class="m">${n.day.replace(/ Dezember/, ' Dez').replace(/ Januar/, ' Jan')}</span></a>`;
     }).join('') + `</div>`;
   }
   function moodLine() {
